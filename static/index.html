@@ -1,0 +1,1433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>BigWin — Colour Prediction</title>
+<link rel="manifest" href="manifest.json">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800;900&family=Inter:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --red:#f0483e;--red2:#c0392b;--green:#06b96f;--violet:#7c3aed;
+  --gold:#f59e0b;--dark:#0f172a;--card:#1e293b;--bg:#f1f5f9;
+  --text:#1e293b;--muted:#94a3b8;--border:#e2e8f0;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{background:var(--bg);font-family:'Noto Sans',sans-serif;display:flex;justify-content:center;min-height:100vh;}
+.app{width:100%;max-width:420px;min-height:100vh;background:var(--bg);padding-bottom:72px;overflow-x:hidden;}
+.screen{display:none;}.screen.active{display:block;}
+
+/* ===== PREMIUM AUTH ===== */
+.auth-page{
+  min-height:100vh;
+  background:#050a14;
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+}
+/* Animated background particles canvas */
+#authCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0;}
+
+/* Glowing orbs */
+.auth-orb{position:absolute;border-radius:50%;filter:blur(60px);pointer-events:none;z-index:0;}
+.auth-orb-1{width:280px;height:280px;background:radial-gradient(circle,rgba(240,72,62,0.25),transparent);top:-80px;right:-60px;animation:orbFloat 8s ease-in-out infinite;}
+.auth-orb-2{width:200px;height:200px;background:radial-gradient(circle,rgba(124,58,237,0.2),transparent);bottom:100px;left:-40px;animation:orbFloat 10s ease-in-out infinite reverse;}
+.auth-orb-3{width:150px;height:150px;background:radial-gradient(circle,rgba(245,158,11,0.15),transparent);top:40%;right:20px;animation:orbFloat 12s ease-in-out infinite;}
+@keyframes orbFloat{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-30px) scale(1.05)}}
+
+/* Hero section */
+.auth-hero{position:relative;z-index:1;padding:44px 24px 20px;text-align:center;width:100%;}
+
+.auth-logo-ring{
+  width:90px;height:90px;
+  margin:0 auto 16px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#f0483e,#7c3aed);
+  display:flex;align-items:center;justify-content:center;
+  font-size:42px;
+  position:relative;
+  box-shadow:0 0 0 0 rgba(240,72,62,0.4);
+  animation:ringPulse 2.5s ease-in-out infinite;
+}
+.auth-logo-ring::before{
+  content:'';
+  position:absolute;inset:-3px;
+  border-radius:50%;
+  background:linear-gradient(135deg,#f0483e,#7c3aed,#f59e0b);
+  z-index:-1;
+  animation:spin 4s linear infinite;
+}
+.auth-logo-ring::after{
+  content:'';
+  position:absolute;inset:3px;
+  border-radius:50%;
+  background:#050a14;
+  z-index:-1;
+}
+@keyframes ringPulse{0%,100%{box-shadow:0 0 0 0 rgba(240,72,62,0.4),0 0 40px rgba(240,72,62,0.15)}50%{box-shadow:0 0 0 16px rgba(240,72,62,0),0 0 60px rgba(240,72,62,0.25)}}
+@keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+
+.auth-hero-title{
+  font-family:'Rajdhani',sans-serif;
+  font-size:36px;font-weight:700;
+  color:#fff;
+  letter-spacing:3px;
+  text-transform:uppercase;
+  line-height:1;
+  margin-bottom:6px;
+  background:linear-gradient(135deg,#fff 30%,#f0483e 70%);
+  -webkit-background-clip:text;
+  -webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.auth-hero-sub{
+  color:rgba(255,255,255,0.4);
+  font-size:12px;
+  font-family:'Inter',sans-serif;
+  letter-spacing:2px;
+  text-transform:uppercase;
+  margin-bottom:18px;
+}
+
+/* Stat pills row */
+.auth-stat-row{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin-bottom:0;}
+.auth-stat{
+  background:rgba(255,255,255,0.06);
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:20px;
+  padding:5px 14px;
+  font-size:11px;
+  color:rgba(255,255,255,0.7);
+  font-weight:600;
+  font-family:'Inter',sans-serif;
+  display:flex;align-items:center;gap:5px;
+  backdrop-filter:blur(8px);
+}
+.auth-stat-dot{width:6px;height:6px;border-radius:50%;background:#4ade80;animation:lpulse 1.5s infinite;}
+
+/* Glassmorphism card */
+.auth-glass-card{
+  position:relative;z-index:1;
+  margin:16px 14px 24px;
+  width:calc(100% - 28px);
+  background:rgba(255,255,255,0.04);
+  backdrop-filter:blur(24px);
+  -webkit-backdrop-filter:blur(24px);
+  border:1px solid rgba(255,255,255,0.1);
+  border-radius:24px;
+  padding:22px 20px 24px;
+  box-shadow:0 32px 80px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
+}
+
+/* Tab switcher */
+.auth-tabs{
+  display:flex;
+  background:rgba(255,255,255,0.05);
+  border:1px solid rgba(255,255,255,0.08);
+  border-radius:14px;
+  padding:4px;
+  margin-bottom:20px;
+}
+.auth-tab{
+  flex:1;padding:10px;text-align:center;border-radius:10px;
+  font-size:14px;font-weight:700;
+  color:rgba(255,255,255,0.35);
+  cursor:pointer;transition:all 0.25s;
+  font-family:'Inter',sans-serif;
+  letter-spacing:0.3px;
+}
+.auth-tab.on{
+  background:linear-gradient(135deg,#f0483e,#c0392b);
+  color:#fff;
+  box-shadow:0 4px 14px rgba(240,72,62,0.45);
+}
+
+/* Field label */
+.field{margin-bottom:16px;}
+.field label{
+  display:flex;align-items:center;gap:6px;
+  font-size:11px;
+  color:rgba(255,255,255,0.45);
+  margin-bottom:7px;
+  font-weight:600;
+  text-transform:uppercase;
+  letter-spacing:0.8px;
+  font-family:'Inter',sans-serif;
+}
+
+/* Phone input */
+.phone-wrap{
+  display:flex;align-items:center;
+  background:rgba(255,255,255,0.06);
+  border:1.5px solid rgba(255,255,255,0.1);
+  border-radius:12px;
+  overflow:hidden;
+  transition:all 0.2s;
+}
+.phone-wrap:focus-within{
+  border-color:rgba(240,72,62,0.6);
+  background:rgba(255,255,255,0.08);
+  box-shadow:0 0 0 3px rgba(240,72,62,0.15),0 0 20px rgba(240,72,62,0.08);
+}
+.phone-prefix{
+  padding:13px 12px 13px 14px;
+  background:rgba(255,255,255,0.06);
+  border-right:1.5px solid rgba(255,255,255,0.1);
+  font-size:14px;font-weight:700;
+  color:rgba(255,255,255,0.7);
+  white-space:nowrap;
+  font-family:'Rajdhani',sans-serif;
+  letter-spacing:1px;
+}
+.phone-wrap input{
+  flex:1;
+  padding:13px 14px 13px 12px;
+  border:none;background:transparent;
+  color:#fff;
+  font-size:16px;
+  outline:none;
+  font-family:'Rajdhani',sans-serif;
+  letter-spacing:2px;
+  font-weight:600;
+}
+.phone-wrap input::placeholder{
+  font-weight:400;letter-spacing:0;
+  color:rgba(255,255,255,0.2);
+  font-family:'Inter',sans-serif;font-size:13px;
+}
+.phone-hint{font-size:11px;margin-top:5px;min-height:14px;font-weight:600;font-family:'Inter',sans-serif;}
+.hint-ok{color:#4ade80;}
+.hint-err{color:#f87171;}
+
+/* Password input */
+.pass-wrap{
+  display:flex;align-items:center;
+  background:rgba(255,255,255,0.06);
+  border:1.5px solid rgba(255,255,255,0.1);
+  border-radius:12px;
+  overflow:hidden;
+  transition:all 0.2s;
+}
+.pass-wrap:focus-within{
+  border-color:rgba(240,72,62,0.6);
+  background:rgba(255,255,255,0.08);
+  box-shadow:0 0 0 3px rgba(240,72,62,0.15);
+}
+.pass-wrap input{
+  flex:1;padding:13px 14px;
+  border:none;background:transparent;
+  color:#fff;font-size:14px;
+  outline:none;
+  font-family:'Inter',sans-serif;
+}
+.pass-wrap input::placeholder{color:rgba(255,255,255,0.2);font-size:13px;}
+.eye-btn{
+  padding:0 14px;background:none;border:none;
+  font-size:18px;cursor:pointer;
+  color:rgba(255,255,255,0.3);
+  transition:color 0.2s;
+}
+.eye-btn:hover{color:rgba(255,255,255,0.7);}
+
+/* Referral input */
+.field input[id="rRef"]{
+  width:100%;padding:13px 14px;
+  background:rgba(255,255,255,0.06);
+  border:1.5px solid rgba(255,255,255,0.1);
+  border-radius:12px;
+  color:#fff;font-size:14px;
+  outline:none;
+  font-family:'Rajdhani',sans-serif;
+  letter-spacing:2px;font-weight:600;
+  transition:all 0.2s;
+}
+.field input[id="rRef"]:focus{
+  border-color:rgba(240,72,62,0.6);
+  background:rgba(255,255,255,0.08);
+  box-shadow:0 0 0 3px rgba(240,72,62,0.15);
+}
+.field input[id="rRef"]::placeholder{
+  font-family:'Inter',sans-serif;letter-spacing:0;
+  font-weight:400;color:rgba(255,255,255,0.2);font-size:13px;
+}
+
+/* Password strength */
+.pass-strength{
+  margin-top:6px;height:3px;
+  border-radius:4px;
+  background:rgba(255,255,255,0.08);
+  overflow:hidden;
+}
+.pass-strength-bar{height:100%;border-radius:4px;transition:all 0.4s;}
+.ps-weak{background:linear-gradient(90deg,#ef4444,#f97316);width:30%;}
+.ps-medium{background:linear-gradient(90deg,#f59e0b,#eab308);width:65%;}
+.ps-strong{background:linear-gradient(90deg,#10b981,#06b96f);width:100%;}
+.ps-label{font-size:10px;margin-top:4px;font-weight:600;font-family:'Inter',sans-serif;}
+.ps-label-weak{color:#f87171;}
+.ps-label-medium{color:#fbbf24;}
+.ps-label-strong{color:#4ade80;}
+
+/* Submit button */
+.auth-submit{
+  width:100%;padding:15px;
+  background:linear-gradient(135deg,#f0483e 0%,#c0392b 100%);
+  color:#fff;border:none;
+  border-radius:14px;font-size:16px;font-weight:700;
+  cursor:pointer;
+  font-family:'Rajdhani',sans-serif;
+  margin-top:6px;
+  letter-spacing:0.5px;
+  position:relative;overflow:hidden;
+  box-shadow:0 6px 24px rgba(240,72,62,0.45);
+  transition:all 0.2s;
+}
+.auth-submit::before{
+  content:'';
+  position:absolute;
+  top:0;left:-100%;width:100%;height:100%;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,0.15),transparent);
+  transition:left 0.5s;
+}
+.auth-submit:hover::before{left:100%;}
+.auth-submit:active{transform:scale(0.97);}
+
+/* Error */
+.auth-err{
+  color:#f87171;
+  font-size:12px;text-align:center;
+  margin-top:8px;min-height:16px;
+  font-weight:600;
+  font-family:'Inter',sans-serif;
+  display:flex;align-items:center;justify-content:center;gap:4px;
+}
+
+/* Divider */
+.auth-divider{
+  display:flex;align-items:center;gap:12px;
+  margin:14px 0;
+}
+.auth-divider span{flex:1;height:1px;background:rgba(255,255,255,0.08);}
+.auth-divider p{font-size:11px;color:rgba(255,255,255,0.25);font-family:'Inter',sans-serif;}
+
+/* Demo button */
+.demo-btn{
+  width:100%;padding:13px;
+  background:rgba(255,255,255,0.05);
+  border:1.5px solid rgba(255,255,255,0.1);
+  border-radius:12px;
+  color:rgba(255,255,255,0.5);
+  font-size:13px;font-weight:600;
+  cursor:pointer;
+  transition:all 0.2s;
+  font-family:'Inter',sans-serif;
+}
+.demo-btn:hover{background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.8);}
+
+/* Trust bar at bottom */
+.auth-trust{
+  position:relative;z-index:1;
+  display:flex;justify-content:center;gap:16px;
+  padding:0 20px 30px;
+  flex-wrap:wrap;
+}
+.trust-item{
+  display:flex;align-items:center;gap:5px;
+  font-size:11px;color:rgba(255,255,255,0.3);
+  font-family:'Inter',sans-serif;
+}
+.trust-icon{font-size:14px;}
+
+/* ===== TOPBAR ===== */
+.topbar{background:linear-gradient(135deg,#1a0608 0%,#2d0c0a 40%,#c0392b 100%);height:56px;padding:0 16px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:300;box-shadow:0 4px 24px rgba(0,0,0,0.5),0 1px 0 rgba(255,255,255,0.05);}
+.tb-brand{display:flex;align-items:center;gap:8px;}
+.tb-logo-icon{font-size:22px;}
+.tb-logo-text{font-family:'Baloo 2',cursive;font-size:20px;font-weight:800;color:#fff;letter-spacing:0.5px;}
+.tb-right{display:flex;align-items:center;gap:6px;}
+.tb-wallet{background:rgba(255,255,255,0.15);border:1px solid rgba(255,255,255,0.25);border-radius:22px;padding:6px 12px;display:flex;align-items:center;gap:6px;cursor:pointer;transition:background 0.2s;}
+.tb-wallet:active{background:rgba(255,255,255,0.25);}
+.tw-bal{font-family:'Baloo 2',cursive;font-size:15px;font-weight:700;color:#fff;}
+.tw-add{background:rgba(255,255,255,0.25);border-radius:50%;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:800;color:#fff;}
+.tb-icon-btn{color:rgba(255,255,255,0.9);font-size:20px;cursor:pointer;background:none;border:none;padding:4px;position:relative;}
+.bell-dot{position:absolute;top:0px;right:0px;width:8px;height:8px;background:#f59e0b;border-radius:50%;border:1.5px solid var(--red);}
+
+/* ===== NOTICE ===== */
+.notice{background:linear-gradient(90deg,#fffbeb,#fef9c3);border-bottom:1px solid #fde68a;padding:7px 12px;display:flex;align-items:center;gap:8px;overflow:hidden;}
+.notice-icon{font-size:14px;flex-shrink:0;}
+.notice-scroll{flex:1;overflow:hidden;}
+.notice-text{font-size:12px;color:#92400e;font-weight:500;white-space:nowrap;animation:nscroll 24s linear infinite;}
+@keyframes nscroll{0%{transform:translateX(100%)}100%{transform:translateX(-100%)}}
+
+/* ===== VIP BANNER ===== */
+.vip-banner{margin:8px 12px 0;background:linear-gradient(135deg,#060b18,#0f172a);border:1px solid rgba(255,255,255,0.06);border-radius:12px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 4px 16px rgba(0,0,0,0.3);}
+.vb-left{display:flex;align-items:center;gap:8px;}
+.vip-badge{font-size:13px;font-weight:700;}
+.streak-display{font-size:12px;color:#f59e0b;font-weight:700;}
+
+/* ===== HERO BANNER ===== */
+.hero-banner{margin:8px 12px;background:linear-gradient(135deg,#0f172a 0%,#7c2d12 30%,#dc2626 70%,#f97316 100%);border-radius:18px;padding:16px;color:#fff;position:relative;overflow:hidden;box-shadow:0 8px 32px rgba(220,38,38,0.3);}
+.hb-glow{position:absolute;top:-40px;right:-40px;width:140px;height:140px;background:rgba(255,255,255,0.07);border-radius:50%;}
+.hb-glow2{position:absolute;bottom:-30px;left:20px;width:90px;height:90px;background:rgba(255,255,255,0.04);border-radius:50%;}
+.hb-tag{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,0.2);border-radius:20px;padding:3px 10px;font-size:11px;font-weight:700;margin-bottom:8px;}
+.hb-live{width:7px;height:7px;background:#4ade80;border-radius:50%;animation:lpulse 1.5s infinite;}
+@keyframes lpulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.hb-title{font-family:'Baloo 2',cursive;font-size:22px;font-weight:800;line-height:1.2;margin-bottom:4px;}
+.hb-sub{font-size:12px;opacity:0.85;margin-bottom:12px;}
+.hb-stats{display:flex;gap:16px;margin-bottom:12px;}
+.hbs-item{text-align:center;}
+.hbs-val{font-family:'Baloo 2',cursive;font-size:18px;font-weight:800;}
+.hbs-lbl{font-size:10px;opacity:0.7;}
+.hb-btns{display:flex;gap:8px;}
+.hb-btn{padding:8px 16px;border:none;border-radius:10px;font-size:13px;font-weight:700;cursor:pointer;transition:transform 0.15s;}
+.hb-btn:active{transform:scale(0.95);}
+.hbb-solid{background:#fff;color:var(--red2);}
+.hbb-outline{background:transparent;border:1.5px solid rgba(255,255,255,0.7);color:#fff;}
+
+
+/* Topbar */
+/* Multiplier history chips row */
+/* Canvas area */
+@keyframes avCountPulse{0%{transform:scale(1);}100%{transform:scale(1.08);}}
+@keyframes crashShake{0%,100%{transform:translate(-50%,-50%) rotate(0deg);}25%{transform:translate(-48%,-52%) rotate(-3deg);}75%{transform:translate(-52%,-48%) rotate(3deg);}}
+/* Bet panels */
+@keyframes avCashPulse{0%{transform:scale(1);box-shadow:0 4px 20px rgba(239,68,68,0.4);}100%{transform:scale(1.03);box-shadow:0 6px 28px rgba(239,68,68,0.7);}}
+/* Players table */
+
+/* ===== TOAST ===== */
+.toast{position:fixed;top:68px;left:50%;transform:translateX(-50%);background:rgba(15,23,42,0.9);color:#fff;padding:9px 22px;border-radius:20px;font-size:13px;z-index:999;opacity:0;transition:opacity 0.3s;pointer-events:none;white-space:nowrap;backdrop-filter:blur(10px);font-weight:500;}
+.toast.show{opacity:1;}
+.empty-state{text-align:center;padding:28px;color:#94a3b8;font-size:13px;line-height:1.7;}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ========== AUTH ========== -->
+<div class="screen active" id="sc-auth">
+  <div class="auth-page">
+    <canvas id="authCanvas"></canvas>
+    <div class="auth-orb auth-orb-1"></div>
+    <div class="auth-orb auth-orb-2"></div>
+    <div class="auth-orb auth-orb-3"></div>
+
+    <div class="auth-hero">
+      <div class="auth-logo-ring">🎰</div>
+      <div class="auth-hero-title">BigWin</div>
+      <div class="auth-hero-sub">Colour Prediction · Win Every Round</div>
+      <div class="auth-stat-row">
+        <div class="auth-stat"><span class="auth-stat-dot"></span>10L+ Players</div>
+        <div class="auth-stat">⚡ Instant Payout</div>
+        <div class="auth-stat">🎯 5% Refer Bonus</div>
+      </div>
+    </div>
+
+    <div class="auth-glass-card">
+      <div class="auth-tabs">
+        <div class="auth-tab on" onclick="authSwitch('login')">🔑 Login</div>
+        <div class="auth-tab" onclick="authSwitch('register')">✨ Register</div>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div id="login-form">
+        <div class="field">
+          <label>📱 Mobile Number</label>
+          <div class="phone-wrap">
+            <span class="phone-prefix">+91</span>
+            <input type="tel" id="lUser" placeholder="Enter 10-digit number" maxlength="10"
+              oninput="this.value=this.value.replace(/\D/g,'');handlePhoneInput(this,'lPhoneHint')"
+              onkeypress="if(event.key==='Enter')doLogin()">
+          </div>
+          <div class="phone-hint" id="lPhoneHint"></div>
+        </div>
+        <div class="field">
+          <label>🔒 Password</label>
+          <div class="pass-wrap">
+            <input type="password" id="lPass" placeholder="Enter your password"
+              onkeypress="if(event.key==='Enter')doLogin()">
+            <button class="eye-btn" type="button" onclick="togglePass('lPass',this)">👁</button>
+          </div>
+        </div>
+        <div class="auth-err" id="lErr"></div>
+        <button class="auth-submit" onclick="doLogin()">🚀 Login</button>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div id="reg-form" style="display:none">
+        <div class="field">
+          <label>📱 Mobile Number</label>
+          <div class="phone-wrap">
+            <span class="phone-prefix">+91</span>
+            <input type="tel" id="rUser" placeholder="Enter 10-digit number" maxlength="10"
+              oninput="this.value=this.value.replace(/\D/g,'');handlePhoneInput(this,'rPhoneHint')">
+          </div>
+          <div class="phone-hint" id="rPhoneHint"></div>
+        </div>
+        <div class="field">
+          <label>🔒 Set Password</label>
+          <div class="pass-wrap">
+            <input type="password" id="rPass" placeholder="Min 6 characters">
+            <button class="eye-btn" type="button" onclick="togglePass('rPass',this)">👁</button>
+          </div>
+          <div class="pass-strength" id="passStrength"></div>
+        </div>
+        <div class="field">
+          <label>🎁 Referral Code <span style="color:rgba(255,255,255,0.2);font-size:9px;text-transform:none;letter-spacing:0">Optional</span></label>
+          <input type="text" id="rRef" placeholder="Friend's code — you both earn ₹50"
+            style="text-transform:uppercase" oninput="this.value=this.value.toUpperCase()">
+        </div>
+        <div class="auth-err" id="rErr"></div>
+        <button class="auth-submit" onclick="doRegister()">🎉 Create Account — Start Winning!</button>
+      </div>
+
+      <div class="auth-divider"><span></span><p>or</p><span></span></div>
+      <button class="demo-btn" onclick="demoLogin()">▶ Try Demo — ₹1000 Free Balance</button>
+    </div>
+
+    <div class="auth-trust">
+      <div class="trust-item"><span class="trust-icon">🔐</span>SSL Secured</div>
+      <div class="trust-item"><span class="trust-icon">⚡</span>Instant Withdraw</div>
+      <div class="trust-item"><span class="trust-icon">🛡️</span>100% Safe</div>
+      <div class="trust-item"><span class="trust-icon">🎯</span>Fair Play</div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== MAIN GAME ========== -->
+<div class="screen" id="sc-main">
+  <div class="topbar">
+    <div class="tb-brand">
+      <span class="tb-logo-icon">🎰</span>
+      <span class="tb-logo-text">BigWin</span>
+    </div>
+    <div class="tb-right">
+      <div class="tb-wallet" onclick="goTo('recharge')">
+        <span class="tw-bal">₹<span id="balDisp">0.00</span></span>
+        <span class="tw-add">+</span>
+      </div>
+    </div>
+  </div>
+  <div class="notice">
+    <span class="notice-icon">📢</span>
+    <div class="notice-scroll"><span class="notice-text" id="noticeTxt">Welcome to BigWin!</span></div>
+  </div>
+
+  <!-- VIP BANNER -->
+  <div class="vip-banner">
+    <div class="vb-left">
+      <span class="vip-badge">🥉 Bronze</span>
+      <span class="streak-display" style="display:none"></span>
+    </div>
+  </div>
+
+  <!-- HERO BANNER -->
+  <div class="hero-banner">
+    <div class="hb-glow"></div><div class="hb-glow2"></div>
+    <div class="hb-tag"><span class="hb-live"></span>LIVE GAME</div>
+    <div class="hb-title">Win Big<br>Every Round!</div>
+    <div class="hb-sub">India's fastest colour prediction — 1 Min &amp; 5 Min • Instant Payout</div>
+    <div class="hb-stats">
+      <div class="hbs-item"><div class="hbs-val">10L+</div><div class="hbs-lbl">Players</div></div>
+      <div class="hbs-item"><div class="hbs-val">₹1Cr+</div><div class="hbs-lbl">Paid Out</div></div>
+      <div class="hbs-item"><div class="hbs-val">24/7</div><div class="hbs-lbl">Support</div></div>
+    </div>
+    <div class="hb-btns">
+      <button class="hb-btn hbb-solid" onclick="goTo('recharge')">💳 Add Money</button>
+      <button class="hb-btn hbb-outline" onclick="goTo('team')">👥 Earn 5% Refer</button>
+    </div>
+  </div>
+        
+      </div>
+      <!-- Recent multipliers bar -->
+      <div class="av-multiplier-bar">
+        <span class="av-bar-label">Recent</span>
+        <div class="av-mul-chips" id="avMulChips">
+          <span class="av-chip cool">1.23x</span>
+          <span class="av-chip hot">8.40x</span>
+          <span class="av-chip cool">2.11x</span>
+          <span class="av-chip mega">34.5x</span>
+          <span class="av-chip hot">1.05x</span>
+          <span class="av-chip cool">5.20x</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COLOUR PREDICTION TITLE -->
+  <div class="colour-section-title">🎨 Colour Prediction</div>
+
+  <!-- GAME MODE TABS -->
+  <div class="mode-tabs">
+    <div class="mode-tab on" id="tab1" onclick="setMode(1)">⚡ 1 Min</div>
+    <div class="mode-tab" id="tab5" onclick="setMode(5)">🕐 5 Min</div>
+  </div>
+
+  <!-- GAME PERIOD + TIMER -->
+  <div class="game-card">
+    <div class="gc-head">
+      <div class="gc-left">
+        <div class="gc-plbl">Period ID</div>
+        <div class="gc-pnum" id="periodId">20260405001</div>
+      </div>
+      <div class="gc-timer-wrap">
+        <div class="gc-timer" id="timerDisp">03:00</div>
+        <div class="gc-tlbl">Time Left</div>
+      </div>
+    </div>
+    <div class="gc-prog-wrap">
+      <div class="prog-track"><div class="prog-bar" id="progBar" style="width:100%"></div></div>
+    </div>
+    <div class="lock-strip" id="lockStrip">
+      <span class="lock-pulse">🔒</span>
+      <span>Betting locked! Please wait for result...</span>
+    </div>
+  </div>
+
+  <!-- GAME TABS -->
+  <div class="game-tabs">
+    <div class="gtab on" onclick="gameTab('game')">🎮 Win Go</div>
+    <div class="gtab" onclick="gameTab('history')">📊 History</div>
+    <div class="gtab" onclick="gameTab('mybets')">📋 My Orders</div>
+  </div>
+
+  <!-- GAME TAB -->
+  <div id="gt-game">
+    <div class="bet-section">
+      <div class="bs-label">🎨 Select Colour</div>
+      <div class="color-btns">
+        <button class="cbtn cbtn-green" onclick="openBet('green','Green','#06b96f','1.95')">
+          <div class="cbtn-inner"><span class="cb-emoji">🟢</span><span class="cb-name">Green</span><span class="cb-odds">1.95x</span><span class="cb-note">Odd numbers</span></div>
+        </button>
+        <button class="cbtn cbtn-violet" onclick="openBet('violet','Violet','#7c3aed','4.5')">
+          <div class="cbtn-inner"><span class="cb-emoji">🟣</span><span class="cb-name">Violet</span><span class="cb-odds">4.5x</span><span class="cb-note">0 and 5 only</span></div>
+        </button>
+        <button class="cbtn cbtn-red" onclick="openBet('red','Red','#f0483e','1.95')">
+          <div class="cbtn-inner"><span class="cb-emoji">🔴</span><span class="cb-name">Red</span><span class="cb-odds">1.95x</span><span class="cb-note">Even numbers</span></div>
+        </button>
+      </div>
+      <div class="bs-label">🔢 Select Number <span style="background:#dcfce7;color:#166534;padding:2px 8px;border-radius:8px;font-size:10px;margin-left:4px">9x RETURN</span></div>
+      <div class="num-grid">
+        <button class="nbtn n-red" onclick="openBet('0','0','#f0483e','9')">0<span class="nsub">R+V</span></button>
+        <button class="nbtn n-green" onclick="openBet('1','1','#06b96f','9')">1<span class="nsub">Green</span></button>
+        <button class="nbtn n-red" onclick="openBet('2','2','#f0483e','9')">2<span class="nsub">Red</span></button>
+        <button class="nbtn n-green" onclick="openBet('3','3','#06b96f','9')">3<span class="nsub">Green</span></button>
+        <button class="nbtn n-red" onclick="openBet('4','4','#f0483e','9')">4<span class="nsub">Red</span></button>
+        <button class="nbtn n-violet" onclick="openBet('5','5','#7c3aed','9')">5<span class="nsub">G+V</span></button>
+        <button class="nbtn n-red" onclick="openBet('6','6','#f0483e','9')">6<span class="nsub">Red</span></button>
+        <button class="nbtn n-green" onclick="openBet('7','7','#06b96f','9')">7<span class="nsub">Green</span></button>
+        <button class="nbtn n-red" onclick="openBet('8','8','#f0483e','9')">8<span class="nsub">Red</span></button>
+        <button class="nbtn n-green" onclick="openBet('9','9','#06b96f','9')">9<span class="nsub">Green</span></button>
+      </div>
+    </div>
+
+    <!-- LIVE WIN FEED -->
+    <div class="winfeed-card">
+      <div class="wf-header">
+        <div class="wfh-left"><span class="hb-live"></span>🏆 Live Activity Feed</div>
+        <div class="wfh-right">Real-time</div>
+      </div>
+      <div class="wf-container"><div class="wf-list" id="winFeedList"></div></div>
+    </div>
+  </div>
+
+  <!-- HISTORY TAB -->
+  <div id="gt-history" style="display:none">
+    <div class="hist-card">
+      <div class="bs-label">🔵 Results (Mode: <span id="periodIdDisp" style="color:var(--red)">-</span>)</div>
+      <div class="hc-dots" id="histDots"></div>
+      <div style="display:grid;grid-template-columns:1fr 36px 80px 50px;padding:6px 0;gap:8px;border-bottom:2px solid #f1f5f9;margin-bottom:4px">
+        <span style="font-size:10px;color:#94a3b8;font-weight:700;text-transform:uppercase">Period</span>
+        <span style="font-size:10px;color:#94a3b8;font-weight:700;text-align:center">No.</span>
+        <span style="font-size:10px;color:#94a3b8;font-weight:700">Colour</span>
+        <span style="font-size:10px;color:#94a3b8;font-weight:700;text-align:right">Size</span>
+      </div>
+      <div id="histRows"></div>
+    </div>
+  </div>
+
+  <!-- MY BETS TAB -->
+  <div id="gt-mybets" style="display:none">
+    <div class="bets-wrap" id="betsListWrap"></div>
+  </div>
+</div>
+
+<!-- ========== RECHARGE ========== -->
+<div class="screen" id="sc-recharge">
+  <div class="page-bar"><button class="pb-back" onclick="goTo('main')">‹</button><span class="pb-title">Add Money</span><span class="pb-right">₹<span id="rechBalDisp">0</span></span></div>
+  <div class="page-body">
+    <div class="pcard">
+      <div class="pcard-title">💳 UPI Payment</div>
+      <div class="upi-block" onclick="copyUpi()"><div class="upi-id" id="upiIdDisp">bigwin@upi</div><div class="upi-note">👆 Tap to copy • Pay on this UPI ID</div></div>
+      <div class="step-item"><div class="step-n">1</div><span>Copy UPI ID and open GPay / PhonePe / Paytm</span></div>
+      <div class="step-item"><div class="step-n">2</div><span>Send amount and save the UTR / Transaction ID</span></div>
+      <div class="step-item" style="margin-bottom:14px"><div class="step-n">3</div><span>Enter amount and UTR below — Admin approves in 5-10 mins</span></div>
+      <div class="amt-grid">
+        <div class="ag" onclick="pickAmt(this,100)">₹100</div>
+        <div class="ag" onclick="pickAmt(this,200)">₹200</div>
+        <div class="ag" onclick="pickAmt(this,500)">₹500</div>
+        <div class="ag" onclick="pickAmt(this,1000)">₹1,000</div>
+        <div class="ag" onclick="pickAmt(this,2000)">₹2,000</div>
+        <div class="ag" onclick="pickAmt(this,5000)">₹5,000</div>
+      </div>
+      <input class="std-input" type="number" id="rechAmt" placeholder="Amount (min ₹100)">
+      <input class="std-input" type="text" id="utrInput" placeholder="UTR / Transaction ID (min 8 chars)">
+      <button class="prim-btn" onclick="submitRecharge()">📤 Submit Recharge Request</button>
+    </div>
+    <div class="pcard"><div class="pcard-title">📋 Recharge History</div><div id="rechHistList"></div></div>
+  </div>
+</div>
+
+<!-- ========== WITHDRAW ========== -->
+<div class="screen" id="sc-withdraw">
+  <div class="page-bar"><button class="pb-back" onclick="goTo('profile')">‹</button><span class="pb-title">Withdraw</span></div>
+  <div class="page-body">
+    <div class="pcard">
+      <div style="background:linear-gradient(135deg,#0f172a,#1e293b);border-radius:14px;padding:18px;text-align:center;margin-bottom:16px">
+        <div style="font-size:12px;color:rgba(255,255,255,0.5);margin-bottom:4px">Available Balance</div>
+        <div style="font-family:'Baloo 2',cursive;font-size:32px;font-weight:800;color:#fef08a">₹<span id="withBalDisp">0</span></div>
+        <div style="font-size:11px;color:rgba(255,255,255,0.4);margin-top:6px">Min withdrawal: ₹200</div>
+      </div>
+      <input class="std-input" type="number" id="withAmtInp" placeholder="Enter amount (min ₹200)">
+      <input class="std-input" type="text" id="withUpiInp" placeholder="Your UPI ID (e.g. name@upi)">
+      <button class="prim-btn" onclick="submitWithdraw()">💸 Submit Withdrawal</button>
+    </div>
+    <div class="pcard"><div class="pcard-title">📋 Withdrawal History</div><div id="withHistList"></div></div>
+  </div>
+</div>
+
+<!-- ========== PROFILE ========== -->
+<div class="screen" id="sc-profile">
+  <div class="prof-hero">
+    <div class="ph-av" id="phAv">U</div>
+    <div class="ph-name" id="phName">User</div>
+    <div class="ph-uid">ID: <span id="phCode">ABC123</span></div>
+    <div class="ph-vip" id="phVip">🥉 Bronze</div>
+    <div class="ph-bal-label">Wallet Balance</div>
+    <div class="ph-bal">₹<span id="phBal">0.00</span></div>
+  </div>
+  <div class="prof-stats">
+    <div class="ps-box"><div class="ps-val" id="psBets">0</div><div class="ps-lbl">Total Bets</div></div>
+    <div class="ps-box"><div class="ps-val" id="psWins">0</div><div class="ps-lbl">Total Wins</div></div>
+    <div class="ps-box"><div class="ps-val" id="psWinRate">0%</div><div class="ps-lbl">Win Rate</div></div>
+    <div class="ps-box"><div class="ps-val" id="psBestStreak">0🔥</div><div class="ps-lbl">Best Streak</div></div>
+  </div>
+  <div class="prof-stats-2">
+    <div class="ps-box"><div class="ps-val" id="psRech">₹0</div><div class="ps-lbl">Total Recharged</div></div>
+    <div class="ps-box"><div class="ps-val" id="psWdraw">₹0</div><div class="ps-lbl">Total Withdrawn</div></div>
+    <div class="ps-box"><div class="ps-val" id="psRefEarnings">₹0</div><div class="ps-lbl">Referral Earned</div></div>
+    <div class="ps-box"><div class="ps-val" id="psTeamCount">0</div><div class="ps-lbl">Team Size</div></div>
+  </div>
+  <div class="menu-card">
+    <div class="menu-item" onclick="goTo('recharge')"><div class="mi-lft"><span class="mi-ic">💳</span>Recharge</div><span class="mi-arr">›</span></div>
+    <div class="menu-item" onclick="goTo('withdraw')"><div class="mi-lft"><span class="mi-ic">💸</span>Withdraw</div><span class="mi-arr">›</span></div>
+    <div class="menu-item" onclick="goTo('team')"><div class="mi-lft"><span class="mi-ic">👥</span>My Team & Referral</div><span class="mi-arr">›</span></div>
+    <div class="menu-item" onclick="goTo('transactions')"><div class="mi-lft"><span class="mi-ic">📋</span>Transaction History</div><span class="mi-arr">›</span></div>
+    <div class="menu-item" onclick="copyRef()"><div class="mi-lft"><span class="mi-ic">🔗</span>Copy Referral Code</div><span style="font-size:14px">📋</span></div>
+    <div class="menu-item" onclick="doLogout()"><div class="mi-lft" style="color:var(--red)"><span class="mi-ic">🚪</span>Logout</div><span class="mi-arr" style="color:var(--red)">›</span></div>
+  </div>
+</div>
+
+<!-- ========== TEAM ========== -->
+<div class="screen" id="sc-team">
+  <div class="page-bar"><button class="pb-back" onclick="goTo('profile')">‹</button><span class="pb-title">My Team</span></div>
+  <div class="page-body">
+    <div class="pcard">
+      <div class="pcard-title">🔗 Your Referral Code</div>
+      <div class="ref-box" onclick="copyRef()">
+        <div class="ref-code" id="teamRefCode">ABC123</div>
+        <div class="ref-hint">👆 Tap to copy • Share and earn ₹50 per referral</div>
+      </div>
+      <div class="ref-perks">
+        <div class="rp-box"><div class="rp-val">5%</div><div class="rp-lbl">On Deposit</div></div>
+        <div class="rp-box"><div class="rp-val">2%</div><div class="rp-lbl">Level 2</div></div>
+        <div class="rp-box"><div class="rp-val">1%</div><div class="rp-lbl">Level 3</div></div>
+      </div>
+      <div style="background:#f8fafc;border-radius:10px;padding:12px;font-size:12px;color:#475569;line-height:1.8">
+        ✅ Friend joins & deposits → You get <strong>5% commission</strong><br>
+        ✅ Auto credited to your wallet instantly<br>
+        ✅ Total Referral Earned: <strong id="teamEarnings">₹0</strong>
+      </div>
+    </div>
+    <div class="pcard"><div class="pcard-title">👥 Team Members</div><div id="teamList"><div class="empty-state">No team members yet<br>Share your referral code!</div></div></div>
+  </div>
+</div>
+
+<!-- ========== TRANSACTIONS ========== -->
+<div class="screen" id="sc-transactions">
+  <div class="page-bar"><button class="pb-back" onclick="goTo('profile')">‹</button><span class="pb-title">Transactions</span></div>
+  <div class="page-body">
+    <div class="pcard"><div class="pcard-title">💳 Recharge Records</div><div id="txnRechList"></div></div>
+    <div class="pcard"><div class="pcard-title">💸 Withdrawal Records</div><div id="txnWithList"></div></div>
+  </div>
+</div>
+
+<!-- ========== BOTTOM NAV ========== -->
+<div class="bottom-nav" id="bottomNav" style="display:none">
+  <div class="bnav-item on" id="bn-main" onclick="goTo('main')"><span class="bni-icon">🏠</span>Home</div>
+  <div class="bnav-item" id="bn-recharge" onclick="goTo('recharge')"><span class="bni-icon">💳</span>Recharge</div>
+  <div class="bnav-item" id="bn-withdraw" onclick="goTo('withdraw')"><span class="bni-icon">💸</span>Withdraw</div>
+  <div class="bnav-item" id="bn-profile" onclick="goTo('profile')"><span class="bni-icon">👤</span>Me</div>
+</div>
+
+
+<!-- ========== TRUSTED PARTNERS (on main screen) ========== -->
+<div id="trusted-section" style="display:none">
+<div style="margin:10px 12px 0;background:#fff;border-radius:16px;padding:16px 12px 12px;box-shadow:0 2px 12px rgba(0,0,0,0.07);">
+  <div style="font-size:10px;color:#94a3b8;text-transform:uppercase;letter-spacing:1.5px;font-weight:700;text-align:center;margin-bottom:14px;">🤝 Trusted Payment Partners</div>
+  <div style="display:flex;justify-content:space-around;align-items:center;gap:6px;flex-wrap:nowrap;">
+
+    <!-- PhonePe — exact brand logo -->
+    <div style="display:flex;flex-direction:column;align-items:center;gap:5px;">
+      <div style="width:54px;height:54px;border-radius:14px;background:#5f259f;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(95,37,159,0.4);overflow:hidden;">
+        <svg width="38" height="38" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+          <!-- PhonePe P logo exact -->
+          <rect width="200" height="200" rx="40" fill="#5f259f"/>
+          <path d="M60 40 L60 165 L90 165 L90 130 L120 130 C148 130 165 113 165 90 C165 67 148 50 120 50 L60 40Z" fill="none"/>
+          <rect x="58" y="38" width="32" height="128" rx="8" fill="white"/>
+          <rect x="88" y="38" width="34" height="18" rx="8" fill="white"/>
+          <path d="M88 56 L122 56 C140 56 155 71 155 89 C155 107 140 122 122 122 L88 122 Z" fill="white"/>
+          <path d="M88 56 L118 56 C134 56 147 69 147 85 C147 101 134 114 118 114 L88 114 Z" fill="#5f259f"/>
+          <!-- dot -->
+          <circle cx="148" cy="148" r="22" fill="#8B3FC8"/>
+          <circle cx="148" cy="148" r="12" fill="white"/>
+        </svg>
+      </div>
+      <span style="font-size:9px;font-weight:700;color:#5f259f;">PhonePe</span>
+    </div>
+
+    <!-- Google Pay — exact G logo -->
+    <div style="display:flex;flex-direction:column;align-items:center;gap:5px;">
+      <div style="width:54px;height:54px;border-radius:14px;background:#fff;border:1.5px solid #e8e8e8;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,0.1);overflow:hidden;">
+        <svg width="34" height="34" viewBox="0 0 48 48" xmlns="http://www.w3.org/2000/svg">
+          <path fill="#4285F4" d="M47.532 24.552c0-1.636-.138-3.2-.395-4.692H24.48v8.87h12.958c-.558 3.012-2.254 5.564-4.8 7.278v6.044h7.774c4.546-4.188 7.12-10.352 7.12-17.5z"/>
+          <path fill="#34A853" d="M24.48 48c6.504 0 11.962-2.156 15.95-5.836l-7.774-6.044c-2.156 1.448-4.912 2.304-8.176 2.304-6.288 0-11.614-4.248-13.518-9.956H2.922v6.242C6.892 42.628 15.08 48 24.48 48z"/>
+          <path fill="#FBBC05" d="M10.962 28.468a14.55 14.55 0 0 1 0-8.938V13.29H2.922A23.996 23.996 0 0 0 .48 24c0 3.878.928 7.548 2.442 10.71l8.04-6.242z"/>
+          <path fill="#EA4335" d="M24.48 9.548c3.548 0 6.728 1.22 9.232 3.616l6.916-6.916C36.43 2.376 30.974 0 24.48 0 15.08 0 6.892 5.372 2.922 13.29l8.04 6.24c1.904-5.708 7.23-9.982 13.518-9.982z"/>
+        </svg>
+      </div>
+      <span style="font-size:9px;font-weight:700;color:#1a73e8;">GPay</span>
+    </div>
+
+    <!-- Paytm — exact logo -->
+    <div style="display:flex;flex-direction:column;align-items:center;gap:5px;">
+      <div style="width:54px;height:54px;border-radius:14px;background:#00baf2;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,186,242,0.45);overflow:hidden;padding:4px;">
+        <svg width="46" height="22" viewBox="0 0 160 55" xmlns="http://www.w3.org/2000/svg">
+          <!-- Paytm exact wordmark -->
+          <!-- P -->
+          <path d="M5 8 L5 47 L14 47 L14 33 L24 33 C33 33 39 27 39 21 C39 14 33 8 24 8 Z M14 14 L22 14 C27 14 30 17 30 21 C30 25 27 27 22 27 L14 27 Z" fill="white"/>
+          <!-- a -->
+          <path d="M44 20 C44 20 48 18 54 18 C61 18 65 21 65 28 L65 47 L57 47 L57 44 C55 46 52 48 48 48 C43 48 39 45 39 40 C39 34 44 32 51 31 L57 30 L57 28 C57 25 55 23 52 23 C48 23 46 25 44 27 Z M57 35 L52 36 C49 37 47 38 47 40 C47 42 49 44 51 44 C54 44 57 41 57 38 Z" fill="white"/>
+          <!-- y -->
+          <path d="M68 18 L76 18 L83 38 L90 18 L98 18 L84 53 C82 58 79 60 74 60 L70 60 L70 54 L73 54 C75 54 76 53 77 51 L78 49 Z" fill="white"/>
+          <!-- t -->
+          <path d="M100 9 L108 9 L108 18 L115 18 L115 24 L108 24 L108 38 C108 41 109 42 112 42 L115 42 L115 48 L110 48 C104 48 100 45 100 39 L100 24 L96 24 L96 18 L100 18 Z" fill="white"/>
+          <!-- m -->
+          <path d="M118 18 L126 18 L126 22 C128 20 131 17 136 17 C140 17 143 19 144 22 C146 19 150 17 154 17 C160 17 164 21 164 27 L164 47 L156 47 L156 29 C156 26 155 24 152 24 C149 24 147 26 147 29 L147 47 L139 47 L139 29 C139 26 138 24 135 24 C132 24 130 26 130 29 L130 47 L122 47 L122 18 Z" fill="white"/>
+        </svg>
+      </div>
+      <span style="font-size:9px;font-weight:700;color:#00baf2;">Paytm</span>
+    </div>
+
+    <!-- UPI — official NPCI logo -->
+    <div style="display:flex;flex-direction:column;align-items:center;gap:5px;">
+      <div style="width:54px;height:54px;border-radius:14px;background:#fff;border:1.5px solid #e8e8e8;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 10px rgba(0,0,0,0.08);overflow:hidden;padding:3px;">
+        <svg width="50" height="28" viewBox="0 0 180 70" xmlns="http://www.w3.org/2000/svg">
+          <!-- UPI text green -->
+          <text x="4" y="52" font-family="Arial Black,Helvetica,sans-serif" font-size="48" font-weight="900" fill="#097939" letter-spacing="-2">UPI</text>
+          <!-- Right arrows — orange + green like NPCI -->
+          <polygon points="118,8 138,35 118,62 108,62 128,35 108,8" fill="#f7941d"/>
+          <polygon points="132,8 152,35 132,62 122,62 142,35 122,8" fill="#097939"/>
+        </svg>
+      </div>
+      <span style="font-size:9px;font-weight:700;color:#097939;">UPI</span>
+    </div>
+
+    <!-- BHIM — NPCI BHIM exact -->
+    <div style="display:flex;flex-direction:column;align-items:center;gap:5px;">
+      <div style="width:54px;height:54px;border-radius:14px;overflow:hidden;box-shadow:0 3px 10px rgba(0,0,0,0.1);">
+        <svg width="54" height="54" viewBox="0 0 54 54" xmlns="http://www.w3.org/2000/svg">
+          <!-- tricolor top section -->
+          <rect width="54" height="18" fill="#FF9933"/>
+          <rect y="18" width="54" height="18" fill="#fff"/>
+          <rect y="36" width="54" height="18" fill="#138808"/>
+          <!-- Ashoka Chakra -->
+          <circle cx="27" cy="27" r="7" fill="none" stroke="#00008B" stroke-width="1.2"/>
+          <circle cx="27" cy="27" r="1.5" fill="#00008B"/>
+          <!-- 24 spokes -->
+          <g stroke="#00008B" stroke-width="0.7">
+            <line x1="27" y1="20.2" x2="27" y2="21.8"/>
+            <line x1="27" y1="32.2" x2="27" y2="33.8"/>
+            <line x1="20.2" y1="27" x2="21.8" y2="27"/>
+            <line x1="32.2" y1="27" x2="33.8" y2="27"/>
+            <line x1="22.1" y1="22.1" x2="23.2" y2="23.2"/>
+            <line x1="30.8" y1="30.8" x2="31.9" y2="31.9"/>
+            <line x1="31.9" y1="22.1" x2="30.8" y2="23.2"/>
+            <line x1="23.2" y1="30.8" x2="22.1" y2="31.9"/>
+            <line x1="24" y1="20.5" x2="24.5" y2="22"/>
+            <line x1="29.5" y1="32" x2="30" y2="33.5"/>
+            <line x1="30" y1="20.5" x2="29.5" y2="22"/>
+            <line x1="24.5" y1="32" x2="24" y2="33.5"/>
+          </g>
+          <!-- BHIM blue bar bottom -->
+          <rect y="40" width="54" height="14" fill="#00008B"/>
+          <text x="27" y="52" font-family="Arial Black,sans-serif" font-size="9" font-weight="900" fill="#fff" text-anchor="middle" letter-spacing="1">BHIM</text>
+        </svg>
+      </div>
+      <span style="font-size:9px;font-weight:700;color:#00008B;">BHIM</span>
+    </div>
+
+  </div>
+  <div style="margin-top:12px;background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:1px solid #86efac;border-radius:10px;padding:8px 12px;text-align:center;font-size:11px;color:#166534;font-weight:600;">
+    ✅ 100% Secure UPI Payments &nbsp;•&nbsp; Instant Processing &nbsp;•&nbsp; PCI DSS Safe
+  </div>
+</div>
+
+<!-- WhatsApp Support -->
+<div style="margin:10px 12px 14px;background:linear-gradient(135deg,#0f172a,#1e293b);border-radius:16px;padding:14px;box-shadow:0 2px 10px rgba(0,0,0,0.1);">
+  <div style="display:flex;align-items:center;gap:12px;">
+    <div style="width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,#25D366,#128C7E);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;box-shadow:0 4px 14px rgba(37,211,102,0.4);animation:floatBob 3s ease-in-out infinite;">💬</div>
+    <div style="flex:1;">
+      <div style="font-family:'Baloo 2',cursive;font-size:15px;font-weight:800;color:#fff;margin-bottom:2px;">24/7 Support</div>
+      <div style="font-size:11px;color:#94a3b8;">Recharge / Withdraw help</div>
+    </div>
+    <a href="https://wa.me/919XXXXXXXXX" target="_blank" style="text-decoration:none;">
+      <button style="background:linear-gradient(135deg,#25D366,#128C7E);border:none;border-radius:12px;padding:10px 16px;color:#fff;font-size:13px;font-weight:700;cursor:pointer;font-family:'Baloo 2',cursive;box-shadow:0 4px 14px rgba(37,211,102,0.4);">
+        WhatsApp
+      </button>
+    </a>
+  </div>
+</div>
+</div>
+
+<!-- FLOATING SUPPORT -->
+<div class="float-support" id="floatSupport" style="display:none">
+  <button class="fs-btn" onclick="showToast('📞 Support: support@bigwin.in | WhatsApp: 9XXXXXXXXX')">💬</button>
+</div>
+
+<!-- BET SHEET -->
+<div class="overlay" id="betOverlay">
+  <div class="bet-sheet">
+    <div class="bsh-top">
+      <div class="bsh-dot" id="bshDot"></div>
+      <div class="bsh-title" id="bshTitle">Green</div>
+      <div class="bsh-odds" id="bshOdds">1.95x</div>
+    </div>
+    <div class="bsh-bal">Balance: <strong>₹<span id="bshBal">0</span></strong></div>
+    <div class="chip-row">
+      <div class="chip" onclick="pickChip(this,10)">₹10</div>
+      <div class="chip" onclick="pickChip(this,50)">₹50</div>
+      <div class="chip" onclick="pickChip(this,100)">₹100</div>
+      <div class="chip" onclick="pickChip(this,500)">₹500</div>
+      <div class="chip" onclick="pickChip(this,1000)">₹1K</div>
+    </div>
+    <div class="bet-quick-btns">
+      <div class="bqb" onclick="betDouble()">2x Double</div>
+      <div class="bqb" onclick="betHalf()">½ Half</div>
+      <div class="bqb" style="color:var(--red);border-color:#fca5a5" onclick="betAllIn()">All In 🔥</div>
+    </div>
+    <input class="std-input" type="number" id="betAmtInp" placeholder="Or enter custom amount..." oninput="betCustom()">
+    <div class="bsh-info">
+      <span>Bet Amount</span><strong>₹<span id="betAmtShow">0</span></strong>
+    </div>
+    <div class="bsh-info" style="margin-top:-4px">
+      <span>Potential Win</span><strong style="color:var(--green)">₹<span id="betWinShow">0</span></strong>
+    </div>
+    <button class="bsh-confirm" onclick="confirmBet()">✅ Place Bet</button>
+    <button class="bsh-cancel" onclick="closeBet()">Cancel</button>
+  </div>
+</div>
+
+<!-- RESULT MODAL -->
+<div class="result-overlay" id="resultOverlay">
+  <div class="result-modal">
+    <span class="rm-emoji" id="rmEmoji">🎯</span>
+    <div class="rm-title" id="rmTitle">Result</div>
+    <div class="rm-number" id="rmNumber">5</div>
+    <div class="rm-badge" id="rmBadge">Violet</div>
+    <div class="rm-streak" id="rmStreak"></div>
+    <div class="rm-sub" id="rmSub"></div>
+    <div class="rm-win" id="rmWin" style="display:none"></div>
+    <button class="rm-next" onclick="nextRound()">▶ Next Round</button>
+  </div>
+</div>
+
+
+  </div>
+</div>
+
+<div class="confetti-wrap" id="confettiWrap"></div>
+<div class="toast" id="toastEl"></div>
+
+<div class="confetti-wrap" id="confettiWrap"></div>
+<div class="toast" id="toastEl"></div>
+
+<script>
+// ============================================================
+//  BigWin — Full Game Logic (Inline)
+// ============================================================
+let token=localStorage.getItem('bw_token')||'';
+let currentUser=JSON.parse(localStorage.getItem('bw_user')||'null');
+let settings={};
+let gameMode=1;
+let betLocked=false;
+let currentBet={choice:'',label:'',hex:'',odds:1.95};
+let betAmt=0;
+let timerInt=null;
+
+async function api(path,opts={}){
+  try{
+    const res=await fetch(path,{headers:{'Authorization':'Bearer '+token,'Content-Type':'application/json'},...opts});
+    return await res.json();
+  }catch(e){return{error:'Network error'};}
+}
+function showToast(msg){
+  const el=document.getElementById('toastEl');if(!el)return;
+  el.textContent=msg;el.classList.add('show');
+  clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),3000);
+}
+function $(id){return document.getElementById(id);}
+function setText(id,v){const e=$(id);if(e)e.textContent=v;}
+function getPeriodId(m){
+  const now=new Date(),mins=Math.floor(Date.now()/1000/60);
+  const blk=m===1?mins:Math.floor(mins/5);
+  return now.getFullYear().toString()+String(now.getMonth()+1).padStart(2,'0')+String(now.getDate()).padStart(2,'0')+String(blk).padStart(4,'0')+(m===1?'1':'5');
+}
+function getTimeLeft(m){const s=m===1?60:300;return s-(Math.floor(Date.now()/1000)%s);}
+function numHex(n){n=parseInt(n);if(n===0||n===5)return'#7c3aed';return n%2===0?'#f0483e':'#06b96f';}
+
+function authSwitch(tab){
+  $('login-form').style.display=tab==='login'?'block':'none';
+  $('reg-form').style.display=tab==='register'?'block':'none';
+  document.querySelectorAll('.auth-tab').forEach((t,i)=>{
+    t.classList.toggle('on',(tab==='login'&&i===0)||(tab==='register'&&i===1));
+  });
+}
+function togglePass(id,btn){const i=$(id);if(!i)return;i.type=i.type==='password'?'text':'password';btn.textContent=i.type==='password'?'👁':'🙈';}
+function handlePhoneInput(inp,hintId){const h=$(hintId);if(h)h.textContent=inp.value.length===10?'✅ Valid number':'';}
+function checkPassStrength(val){const e=$('passStrength');if(!e)return;e.textContent=!val?'':val.length<6?'Weak ⚠️':val.length<10?'Medium 👍':'Strong 💪';}
+
+async function doLogin(){
+  const u=($('lUser')||{}).value?.trim(),p=($('lPass')||{}).value,er=$('lErr');
+  if(!u||!p){if(er)er.textContent='Fill all fields';return;}
+  const d=await api('/api/login',{method:'POST',body:JSON.stringify({username:u,password:p})});
+  if(d.error){if(er)er.textContent=d.error;showToast('❌ '+d.error);return;}
+  if(er)er.textContent='';saveSession(d.token,d.user);launch();
+}
+async function doRegister(){
+  const m=($('rUser')||{}).value?.trim(),p=($('rPass')||{}).value,r=($('rRef')||{}).value?.trim(),er=$('rErr');
+  if(!m||!p){if(er)er.textContent='Fill all fields';return;}
+  if(p.length<6){if(er)er.textContent='Password min 6 chars';return;}
+  const d=await api('/api/register',{method:'POST',body:JSON.stringify({username:m,password:p,mobile:m,referredBy:r||''})});
+  if(d.error){if(er)er.textContent=d.error;showToast('❌ '+d.error);return;}
+  if(er)er.textContent='';saveSession(d.token,d.user);launch();
+}
+async function demoLogin(){
+  const u='demo_'+Math.floor(Math.random()*99999);
+  const d=await api('/api/register',{method:'POST',body:JSON.stringify({username:u,password:'demo1234',mobile:u,referredBy:''})});
+  if(d.token){saveSession(d.token,d.user);launch();}else showToast('Please register instead');
+}
+function saveSession(tok,user){token=tok;currentUser=user;localStorage.setItem('bw_token',tok);localStorage.setItem('bw_user',JSON.stringify(user));}
+function doLogout(){
+  token='';currentUser=null;
+  localStorage.removeItem('bw_token');localStorage.removeItem('bw_user');
+  clearInterval(timerInt);$('bottomNav').style.display='none';showScreen('auth');
+}
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el=$('sc-'+name);if(el)el.classList.add('active');
+}
+function goTo(screen){
+  showScreen(screen);
+  document.querySelectorAll('.bnav-item').forEach(b=>b.classList.remove('on'));
+  const bn=$('bn-'+screen);if(bn)bn.classList.add('on');
+  if(screen==='main')refreshBalance();
+  if(screen==='profile')loadProfile();
+  if(screen==='recharge')refreshBalance();
+  if(screen==='withdraw')refreshBalance();
+  if(screen==='team')loadTeam();
+}
+async function launch(){
+  if(!token||!currentUser){showScreen('auth');return;}
+  const s=await api('/api/settings');
+  if(s.error){showScreen('auth');return;}
+  settings=s;
+  setText('noticeTxt',settings.notice||'Welcome to BigWin!');
+  setText('upiIdDisp',settings.upi_id||'bigwin@upi');
+  $('bottomNav').style.display='flex';
+  const fs=$('floatSupport');if(fs)fs.style.display='block';
+  const ts=$('trusted-section');if(ts)ts.style.display='block';
+  updateTopbar();goTo('main');startTimer();startWinFeed();loadHistory();
+}
+function updateTopbar(){setText('balDisp',parseFloat(currentUser?.balance||0).toFixed(2));}
+async function refreshBalance(){
+  if(!token)return;
+  const d=await api('/api/balance');
+  if(d.balance!==undefined){
+    currentUser.balance=d.balance;localStorage.setItem('bw_user',JSON.stringify(currentUser));
+    updateTopbar();
+    setText('rechBalDisp',parseFloat(d.balance).toFixed(2));
+    setText('withBalDisp',parseFloat(d.balance).toFixed(2));
+    const b=$('bshBal');if(b)b.textContent=parseFloat(d.balance).toFixed(2);
+  }
+}
+function startTimer(){clearInterval(timerInt);tickTimer();timerInt=setInterval(tickTimer,1000);}
+function tickTimer(){
+  const left=getTimeLeft(gameMode),period=getPeriodId(gameMode),total=gameMode===1?60:300;
+  setText('timerDisp',String(Math.floor(left/60)).padStart(2,'0')+':'+String(left%60).padStart(2,'0'));
+  setText('periodId',period);
+  const pct=left/total,bar=$('progBar');
+  if(bar){bar.style.width=(pct*100)+'%';bar.style.background=pct>.5?'#06b96f':pct>.2?'#f59e0b':'#f0483e';}
+  betLocked=left<=10;
+  const ls=$('lockStrip');if(ls)ls.style.display=betLocked?'flex':'none';
+  if(left===1)setTimeout(()=>resolveRound(period),1500);
+}
+function setMode(m){
+  gameMode=m;
+  document.querySelectorAll('.mode-tab').forEach(t=>t.classList.remove('on'));
+  const t=$('tab'+m);if(t)t.classList.add('on');
+  clearInterval(timerInt);startTimer();loadHistory();
+}
+function gameTab(tab){
+  ['game','history','mybets'].forEach(t=>{const el=$('gt-'+t);if(el)el.style.display='none';});
+  const el=$('gt-'+tab);if(el)el.style.display='block';
+  document.querySelectorAll('.gtab').forEach(t=>t.classList.remove('on'));
+  const bt=document.querySelector('.gtab[onclick*="'+tab+'"]');if(bt)bt.classList.add('on');
+  if(tab==='history')loadHistory();
+  if(tab==='mybets')loadMyBets();
+}
+async function resolveRound(period){
+  if(!token)return;
+  const d=await api('/api/resolve',{method:'POST',body:JSON.stringify({mode:gameMode,period})});
+  if(d.result!==undefined){
+    currentUser.balance=d.newBalance;localStorage.setItem('bw_user',JSON.stringify(currentUser));
+    updateTopbar();showResult(d.result,d.color,d.newBalance);setTimeout(loadHistory,1000);
+  }
+}
+function showResult(num,color,bal){
+  const hex=numHex(num),overlay=$('resultOverlay');if(!overlay)return;
+  setText('rmNumber',num);setText('rmBadge',color);
+  const rn=$('rmNumber');if(rn)rn.style.color=hex;
+  const rb=$('rmBadge');if(rb)rb.style.background=hex;
+  setText('rmSub','Balance: ₹'+parseFloat(bal).toFixed(2));
+  const won=currentBet.choice&&(
+    (currentBet.choice==='green'&&color.includes('Green'))||(currentBet.choice==='red'&&color.includes('Red'))||
+    (currentBet.choice==='violet'&&color.includes('Violet'))||(currentBet.choice===String(num))
+  );
+  if(currentBet.choice){
+    setText('rmEmoji',won?'🎉':'😔');setText('rmTitle',won?'YOU WIN!':'You Lost');
+    const rw=$('rmWin');
+    if(rw){if(won){rw.style.display='block';rw.textContent='+₹'+(betAmt*currentBet.odds).toFixed(2);showConfetti();}else rw.style.display='none';}
+  }else{setText('rmEmoji','🎯');setText('rmTitle','Result');const rw=$('rmWin');if(rw)rw.style.display='none';}
+  overlay.style.display='flex';
+  addFeedItem('🎯 Round #'+num+' — '+color,'#1e293b');
+  currentBet={choice:'',label:'',hex:'',odds:1.95};betAmt=0;
+}
+function nextRound(){const o=$('resultOverlay');if(o)o.style.display='none';}
+function openBet(choice,label,hex,odds){
+  if(betLocked){showToast('⏰ Betting locked! Wait for next round.');return;}
+  if(!token){showToast('Please login first');return;}
+  currentBet={choice,label,hex,odds:parseFloat(odds)};betAmt=0;
+  const dot=$('bshDot');if(dot)dot.style.background=hex;
+  setText('bshTitle',label);setText('bshOdds',odds+'x');
+  setText('bshBal',parseFloat(currentUser?.balance||0).toFixed(2));
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));
+  const inp=$('betAmtInp');if(inp)inp.value='';
+  setText('betAmtShow','0');setText('betWinShow','0');
+  $('betOverlay').style.display='flex';
+}
+function closeBet(){$('betOverlay').style.display='none';}
+function pickChip(el,amt){
+  document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));el.classList.add('active');
+  betAmt=amt;const i=$('betAmtInp');if(i)i.value=amt;updateBetDisplay();
+}
+function betCustom(){betAmt=parseFloat($('betAmtInp')?.value||0)||0;document.querySelectorAll('.chip').forEach(c=>c.classList.remove('active'));updateBetDisplay();}
+function betDouble(){betAmt=Math.min(betAmt*2,parseFloat(currentUser?.balance||0));syncBetInp();}
+function betHalf(){betAmt=Math.max(10,Math.floor(betAmt/2));syncBetInp();}
+function betAllIn(){betAmt=parseFloat(currentUser?.balance||0);syncBetInp();}
+function syncBetInp(){const i=$('betAmtInp');if(i)i.value=betAmt;updateBetDisplay();}
+function updateBetDisplay(){setText('betAmtShow',parseFloat(betAmt).toFixed(2));setText('betWinShow',(betAmt*currentBet.odds).toFixed(2));}
+async function confirmBet(){
+  if(!betAmt||betAmt<10){showToast('Minimum bet ₹10');return;}
+  if(betAmt>parseFloat(currentUser?.balance||0)){showToast('Insufficient balance');return;}
+  if(betLocked){showToast('Betting locked');return;}
+  const d=await api('/api/bet',{method:'POST',body:JSON.stringify({mode:gameMode,period:getPeriodId(gameMode),choice:currentBet.choice,label:currentBet.label,amount:betAmt,odds:currentBet.odds})});
+  if(d.error){showToast('❌ '+d.error);return;}
+  currentUser.balance=parseFloat(currentUser.balance)-betAmt;localStorage.setItem('bw_user',JSON.stringify(currentUser));
+  updateTopbar();closeBet();showToast('✅ Bet placed! ₹'+betAmt.toFixed(2)+' on '+currentBet.label);
+}
+async function loadHistory(){
+  const d=await api('/api/history/'+gameMode);if(!Array.isArray(d))return;
+  const dots=$('histDots');
+  if(dots)dots.innerHTML=d.slice(0,20).map(r=>'<span style="display:inline-block;width:22px;height:22px;border-radius:50%;background:'+numHex(r.result_num)+';color:#fff;font-size:10px;font-weight:700;line-height:22px;text-align:center;margin:2px">'+r.result_num+'</span>').join('');
+  const rows=$('histRows');
+  if(rows){
+    if(!d.length){rows.innerHTML='<div class="empty-state">No history yet</div>';return;}
+    rows.innerHTML=d.slice(0,30).map(r=>'<div style="display:grid;grid-template-columns:1fr 36px 80px 50px;padding:8px 0;gap:8px;border-bottom:1px solid #f1f5f9;align-items:center"><span style="font-size:11px;color:#64748b">'+String(r.period).slice(-6)+'</span><span style="width:28px;height:28px;border-radius:50%;background:'+numHex(r.result_num)+';color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center">'+r.result_num+'</span><span style="font-size:12px;font-weight:600;color:'+numHex(r.result_num)+'">'+r.result_color+'</span><span style="font-size:11px;color:#94a3b8;text-align:right">'+(r.result_num%2===0?'Even':'Odd')+'</span></div>').join('');
+  }
+}
+async function loadMyBets(){
+  const wrap=$('betsListWrap');if(!wrap)return;
+  wrap.innerHTML='<div class="empty-state">Loading...</div>';
+  const d=await api('/api/mybets');
+  if(!Array.isArray(d)||!d.length){wrap.innerHTML='<div class="empty-state">No bets yet</div>';return;}
+  wrap.innerHTML=d.slice(0,30).map(b=>'<div style="background:#fff;border-radius:12px;padding:12px;margin:8px 12px;display:flex;justify-content:space-between;align-items:center;box-shadow:0 1px 4px rgba(0,0,0,0.06)"><div><div style="font-weight:600;font-size:13px">'+(b.label||b.choice)+'</div><div style="font-size:11px;color:#94a3b8">'+b.period+' · ₹'+b.amount+'</div></div><div style="font-weight:700;color:'+(b.status==='win'?'#16a34a':'#dc2626')+'">'+(b.status==='win'?'+₹'+parseFloat(b.win_amt).toFixed(2):'-₹'+parseFloat(b.amount).toFixed(2))+'</div></div>').join('');
+}
+async function loadProfile(){
+  await refreshBalance();if(!currentUser)return;
+  const u=currentUser;
+  setText('phName',u.username);setText('phCode',u.referralCode||'—');setText('phBal',parseFloat(u.balance||0).toFixed(2));
+  const av=$('phAv');if(av)av.textContent=(u.username||'U')[0].toUpperCase();
+  const total=(u.wins||0)+(u.losses||0);
+  setText('psBets',total);setText('psWins',u.wins||0);setText('psWinRate',total?Math.round((u.wins/total)*100)+'%':'0%');
+  const bal=parseFloat(u.balance||0);
+  setText('phVip',bal>50000?'💎 Diamond':bal>10000?'🥇 Gold':bal>1000?'🥈 Silver':'🥉 Bronze');
+  setText('teamRefCode',u.referralCode||'—');setText('teamEarnings','₹0');
+}
+function copyRef(){const c=currentUser?.referralCode||'';navigator.clipboard.writeText(c).then(()=>showToast('✅ Copied: '+c));}
+function pickAmt(el,amt){
+  document.querySelectorAll('.ag').forEach(a=>a.classList.remove('active'));el.classList.add('active');
+  const i=$('rechAmt');if(i)i.value=amt;
+}
+function copyUpi(){const u=($('upiIdDisp')||{}).textContent||'bigwin@upi';navigator.clipboard.writeText(u).then(()=>showToast('✅ UPI copied: '+u));}
+async function submitRecharge(){
+  const amount=parseFloat($('rechAmt')?.value||0),utr=($('utrInput')||{}).value?.trim();
+  if(!amount||amount<100){showToast('Minimum recharge ₹100');return;}
+  if(!utr||utr.length<8){showToast('Enter valid UTR (min 8 chars)');return;}
+  const d=await api('/api/recharge',{method:'POST',body:JSON.stringify({amount,utr})});
+  if(d.error){showToast('❌ '+d.error);return;}
+  showToast('✅ Submitted! ID: '+d.txnId);
+  if($('rechAmt'))$('rechAmt').value='';if($('utrInput'))$('utrInput').value='';
+}
+async function submitWithdraw(){
+  const amount=parseFloat($('withAmtInp')?.value||0),upiId=($('withUpiInp')||{}).value?.trim();
+  if(!amount||amount<200){showToast('Minimum withdrawal ₹200');return;}
+  if(!upiId){showToast('Enter UPI ID');return;}
+  const d=await api('/api/withdraw',{method:'POST',body:JSON.stringify({amount,upiId})});
+  if(d.error){showToast('❌ '+d.error);return;}
+  showToast('✅ Withdrawal submitted! ID: '+d.txnId);
+  if($('withAmtInp'))$('withAmtInp').value='';if($('withUpiInp'))$('withUpiInp').value='';
+  refreshBalance();
+}
+async function loadTeam(){
+  const el=$('teamList');if(el)el.innerHTML='<div class="empty-state">No team members yet.<br>Share your referral code!</div>';
+  setText('teamRefCode',currentUser?.referralCode||'—');setText('teamEarnings','₹0');
+}
+function startWinFeed(){
+  const names=['Raj***','Pri***','Vik***','Sun***','Amo***','Dee***','Man***','Kav***'];
+  const rnd=n=>Math.floor(Math.random()*n);
+  const msgs=[
+    ()=>names[rnd(names.length)]+' won ₹'+(rnd(20)*100+200)+' on Green 🎉',
+    ()=>names[rnd(names.length)]+' won ₹'+(rnd(50)*100+500)+' on #'+rnd(10)+' 🔥',
+    ()=>names[rnd(names.length)]+' placed ₹'+(rnd(10)*50+50)+' on Red',
+    ()=>names[rnd(names.length)]+' joined BigWin! 🎊',
+    ()=>names[rnd(names.length)]+' withdrew ₹'+(rnd(20)*100+200)+' ✅',
+  ];
+  addFeedItem(msgs[rnd(msgs.length)](),'#475569');
+  setInterval(()=>addFeedItem(msgs[rnd(msgs.length)](),'#475569'),4000);
+}
+function addFeedItem(msg,color){
+  const list=$('winFeedList');if(!list)return;
+  const d=document.createElement('div');
+  d.style.cssText='padding:8px 12px;font-size:12px;color:'+color+';border-bottom:1px solid #f1f5f9;';
+  d.textContent=msg;list.insertBefore(d,list.firstChild);
+  while(list.children.length>10)list.removeChild(list.lastChild);
+}
+function showConfetti(){
+  const wrap=$('confettiWrap');if(!wrap)return;wrap.innerHTML='';
+  const cols=['#f0483e','#06b96f','#7c3aed','#f59e0b','#fff'];
+  for(let i=0;i<60;i++){
+    const c=document.createElement('div');
+    c.style.cssText='position:fixed;top:-10px;left:'+Math.random()*100+'vw;width:'+(Math.random()*8+4)+'px;height:'+(Math.random()*8+4)+'px;background:'+cols[Math.floor(Math.random()*5)]+';border-radius:'+(Math.random()>.5?'50%':'2px')+';animation:cfall '+(Math.random()*2+1.5)+'s linear '+(Math.random()*.5)+'s forwards;pointer-events:none;';
+    wrap.appendChild(c);
+  }
+  const s=document.createElement('style');s.textContent='@keyframes cfall{to{transform:translateY(110vh) rotate(720deg);opacity:0}}';
+  document.head.appendChild(s);setTimeout(()=>wrap.innerHTML='',4000);
+}
+window.addEventListener('DOMContentLoaded',()=>{
+  if(token&&currentUser)launch();else showScreen('auth');
+});
+</script>
+<script>
+// Show float support after login
+function showFloatSupport() { const f = document.getElementById('floatSupport'); if(f) f.style.display='block'; }
+const origLaunch = launch;
+window.launch = function() { origLaunch(); showFloatSupport(); };
+</script>
+</body>
+</html>
+<script>
+// ============================================================
+//  AUTH PARTICLE CANVAS
+// ============================================================
+(function initAuthCanvas() {
+  const canvas = document.getElementById('authCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [], animId;
+
+  function resize() {
+    W = canvas.width  = canvas.offsetWidth  || window.innerWidth;
+    H = canvas.height = canvas.offsetHeight || window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const COLORS = ['rgba(240,72,62,', 'rgba(124,58,237,', 'rgba(245,158,11,', 'rgba(6,185,111,', 'rgba(255,255,255,'];
+
+  function mkParticle() {
+    return {
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: Math.random() * 2 + 0.5,
+      vx: (Math.random() - 0.5) * 0.4,
+      vy: (Math.random() - 0.5) * 0.4,
+      color: COLORS[Math.floor(Math.random() * COLORS.length)],
+      alpha: Math.random() * 0.5 + 0.1,
+      life: Math.random() * 200 + 100,
+      age: 0,
+    };
+  }
+
+  for (let i = 0; i < 80; i++) particles.push(mkParticle());
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    particles.forEach((p, i) => {
+      p.x += p.vx; p.y += p.vy; p.age++;
+      if (p.age > p.life || p.x < 0 || p.x > W || p.y < 0 || p.y > H) {
+        particles[i] = mkParticle();
+        return;
+      }
+      const fade = p.age < 20 ? p.age / 20 : p.age > p.life - 20 ? (p.life - p.age) / 20 : 1;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = p.color + (p.alpha * fade) + ')';
+      ctx.fill();
+    });
+
+    // Draw faint connection lines
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx * dx + dy * dy);
+        if (dist < 80) {
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = 'rgba(255,255,255,' + (0.05 * (1 - dist / 80)) + ')';
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+    animId = requestAnimationFrame(draw);
+  }
+
+  // Only run when auth screen is visible
+  const authScreen = document.getElementById('sc-auth');
+  const observer = new MutationObserver(() => {
+    if (authScreen.classList.contains('active')) {
+      if (!animId) draw();
+    } else {
+      cancelAnimationFrame(animId);
+      animId = null;
+    }
+  });
+  observer.observe(authScreen, { attributes: true, attributeFilter: ['class'] });
+  if (authScreen.classList.contains('active')) draw();
+})();
+
+// ============================================================
+//  TOPBAR WALLET BALANCE PULSE ON CHANGE
+// ============================================================
+(function initBalancePulse() {
+  let lastBal = null;
+  setInterval(() => {
+    const el = document.getElementById('balDisp');
+    if (!el) return;
+    const cur = el.textContent;
+    if (lastBal !== null && cur !== lastBal) {
+      el.style.transition = 'transform 0.3s, color 0.3s';
+      el.style.transform = 'scale(1.2)';
+      el.style.color = parseFloat(cur) > parseFloat(lastBal) ? '#4ade80' : '#f87171';
+      setTimeout(() => { el.style.transform = 'scale(1)'; el.style.color = ''; }, 400);
+    }
+    lastBal = cur;
+  }, 500);
+})();
+
+// ============================================================
+//  COLOUR BUTTON RIPPLE EFFECT
+// ============================================================
+document.addEventListener('click', function(e) {
+  const btn = e.target.closest('.cbtn, .nbtn');
+  if (!btn) return;
+  const ripple = document.createElement('span');
+  const rect = btn.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height);
+  ripple.style.cssText = `
+    position:absolute;border-radius:50%;
+    background:rgba(255,255,255,0.3);
+    width:${size}px;height:${size}px;
+    left:${e.clientX - rect.left - size/2}px;
+    top:${e.clientY - rect.top - size/2}px;
+    animation:rippleAnim 0.5s ease-out forwards;
+    pointer-events:none;
+  `;
+  if (getComputedStyle(btn).position === 'static') btn.style.position = 'relative';
+  btn.appendChild(ripple);
+  setTimeout(() => ripple.remove(), 500);
+});
+
+const rippleStyle = document.createElement('style');
+rippleStyle.textContent = `
+  @keyframes rippleAnim{from{transform:scale(0);opacity:1}to{transform:scale(2.5);opacity:0}}
+
+  /* Auth form slide-in animation */
+  .auth-glass-card{animation:cardSlideUp 0.6s cubic-bezier(0.16,1,0.3,1) both;}
+  @keyframes cardSlideUp{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
+  .auth-hero{animation:heroFadeIn 0.8s ease both;}
+  @keyframes heroFadeIn{from{transform:translateY(-20px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+  /* Number buttons hover glow */
+  .nbtn:hover{transform:scale(1.06);box-shadow:0 4px 16px rgba(0,0,0,0.2);}
+  .cbtn:hover{transform:scale(1.02);box-shadow:0 8px 24px rgba(0,0,0,0.2);}
+
+  /* Topbar balance shimmer */
+  .tb-wallet{position:relative;overflow:hidden;}
+
+  /* Smooth tab transitions */
+  #login-form, #reg-form{animation:tabFade 0.25s ease both;}
+  @keyframes tabFade{from{opacity:0;transform:translateX(8px)}to{opacity:1;transform:translateX(0)}}
+
+  /* Better game card */
+  .game-card{box-shadow:0 4px 24px rgba(0,0,0,0.1),0 1px 0 rgba(255,255,255,0.8);}
+
+  /* Bet sheet handle bar */
+  .bet-sheet::before{content:'';display:block;width:36px;height:4px;background:#e2e8f0;border-radius:4px;margin:-8px auto 16px;}
+
+  /* Profile hero pattern */
+  .prof-hero{background:linear-gradient(135deg,#1a0608,#7c2d12,#dc2626);position:relative;overflow:hidden;}
+  .prof-hero::before{content:'';position:absolute;top:-40px;right:-40px;width:180px;height:180px;background:rgba(255,255,255,0.04);border-radius:50%;}
+  .prof-hero::after{content:'';position:absolute;bottom:-30px;left:-20px;width:120px;height:120px;background:rgba(255,255,255,0.03);border-radius:50%;}
+
+  /* Sticky topbar blur on scroll */
+  .topbar{backdrop-filter:blur(10px);}
+`;
+document.head.appendChild(rippleStyle);
+</script>
+<script>
+// Show trusted section after launch
+(function() {
+  const origLaunch2 = window.launch;
+  window.launch = function() {
+    origLaunch2();
+    const ts = document.getElementById('trusted-section');
+    if (ts) ts.style.display = 'block';
+  };
+})();
+
+</script>

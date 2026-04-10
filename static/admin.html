@@ -1,0 +1,915 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BigWin — Master Admin v3.0</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060b18;--sidebar:#0d1526;--card:#111c30;--card2:#162038;
+  --border:#1e2d47;--red:#f0483e;--red2:#c0392b;--green:#10b981;
+  --blue:#3b82f6;--yellow:#f59e0b;--violet:#8b5cf6;--muted:#64748b;
+  --text:#e2e8f0;--text2:#94a3b8;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:14px;}
+.login-wrap{min-height:100vh;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#0d1526 0%,#060b18 70%);}
+.login-box{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:36px;width:380px;box-shadow:0 24px 80px rgba(0,0,0,0.5);}
+.lb-logo{text-align:center;margin-bottom:28px;}
+.lb-logo-icon{font-size:48px;display:block;margin-bottom:8px;}
+.lb-logo h1{font-family:'Baloo 2',cursive;font-size:24px;font-weight:800;color:#fff;}
+.lb-logo p{color:var(--muted);font-size:12px;margin-top:3px;}
+.lf-label{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;display:block;}
+.lf-input{width:100%;padding:11px 14px;background:var(--bg);border:1.5px solid var(--border);border-radius:10px;color:#fff;font-size:14px;outline:none;margin-bottom:12px;font-family:'Inter',sans-serif;transition:border-color 0.2s;}
+.lf-input:focus{border-color:var(--red);}
+.lf-btn{width:100%;padding:13px;background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:700;cursor:pointer;font-family:'Baloo 2',cursive;margin-top:4px;}
+.lf-err{color:var(--red);font-size:12px;text-align:center;margin-top:8px;min-height:16px;}
+.lf-hint{text-align:center;color:var(--muted);font-size:11px;margin-top:12px;}
+.admin-layout{display:flex;min-height:100vh;}
+.sidebar{width:240px;background:var(--sidebar);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;height:100vh;z-index:100;transition:transform 0.3s;}
+.sidebar-logo{padding:18px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;}
+.sl-icon{font-size:26px;}
+.sl-text h2{font-family:'Baloo 2',cursive;font-size:17px;font-weight:800;color:#fff;}
+.sl-text p{font-size:10px;color:var(--muted);margin-top:1px;}
+.sidebar-nav{flex:1;padding:10px 8px;overflow-y:auto;}
+.nav-section-label{font-size:10px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.8px;padding:8px 8px 4px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;color:var(--text2);cursor:pointer;transition:all 0.15s;margin-bottom:2px;font-weight:500;font-size:13px;}
+.nav-item:hover{background:var(--card);color:var(--text);}
+.nav-item.active{background:linear-gradient(135deg,rgba(240,72,62,0.15),rgba(192,57,43,0.1));color:var(--red);border:1px solid rgba(240,72,62,0.2);}
+.nav-icon{font-size:16px;width:20px;text-align:center;}
+.nav-badge{margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:10px;}
+.sidebar-footer{padding:12px 8px;border-top:1px solid var(--border);}
+.main{margin-left:240px;padding:20px;min-height:100vh;}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.page-title{font-family:'Baloo 2',cursive;font-size:22px;font-weight:800;color:#fff;}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.tb-badge{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:6px 14px;font-size:12px;color:var(--text2);display:flex;align-items:center;gap:6px;}
+.online-dot{width:8px;height:8px;background:var(--green);border-radius:50%;animation:pulse 2s infinite;}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.stats-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px;}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;position:relative;overflow:hidden;}
+.stat-card::before{content:'';position:absolute;top:-20px;right:-20px;width:70px;height:70px;border-radius:50%;opacity:0.08;}
+.sc-r::before{background:var(--red);}
+.sc-g::before{background:var(--green);}
+.sc-b::before{background:var(--blue);}
+.sc-y::before{background:var(--yellow);}
+.sc-v::before{background:var(--violet);}
+.stat-icon{font-size:24px;margin-bottom:8px;}
+.stat-val{font-family:'Baloo 2',cursive;font-size:26px;font-weight:800;color:#fff;}
+.stat-label{font-size:11px;color:var(--muted);margin-top:3px;font-weight:500;}
+.stat-change{font-size:11px;margin-top:6px;font-weight:600;}
+.sc-up{color:var(--green);}
+.sc-down{color:var(--red);}
+.table-card{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:16px;}
+.tc-header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;}
+.tc-title{font-family:'Baloo 2',cursive;font-size:15px;font-weight:700;color:#fff;display:flex;align-items:center;gap:8px;}
+.tc-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.search-inp{padding:7px 12px;background:var(--bg);border:1px solid var(--border);border-radius:8px;color:#fff;font-size:12px;outline:none;width:180px;}
+.search-inp::placeholder{color:var(--muted);}
+.search-inp:focus{border-color:var(--blue);}
+table{width:100%;border-collapse:collapse;}
+th{padding:10px 16px;text-align:left;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:0.5px;background:rgba(255,255,255,0.02);font-weight:600;border-bottom:1px solid var(--border);}
+td{padding:12px 16px;font-size:13px;color:var(--text);border-bottom:1px solid rgba(255,255,255,0.03);}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,0.02);}
+.badge{display:inline-flex;align-items:center;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;}
+.b-green{background:rgba(16,185,129,0.15);color:#10b981;border:1px solid rgba(16,185,129,0.25);}
+.b-red{background:rgba(240,72,62,0.15);color:#f0483e;border:1px solid rgba(240,72,62,0.25);}
+.b-yellow{background:rgba(245,158,11,0.15);color:#f59e0b;border:1px solid rgba(245,158,11,0.25);}
+.b-blue{background:rgba(59,130,246,0.15);color:#3b82f6;border:1px solid rgba(59,130,246,0.25);}
+.b-violet{background:rgba(139,92,246,0.15);color:#8b5cf6;border:1px solid rgba(139,92,246,0.25);}
+.b-gray{background:rgba(100,116,139,0.15);color:#64748b;border:1px solid rgba(100,116,139,0.25);}
+.btn{padding:7px 13px;border:none;border-radius:8px;font-size:12px;font-weight:600;cursor:pointer;transition:all 0.15s;font-family:'Inter',sans-serif;display:inline-flex;align-items:center;gap:5px;}
+.btn:active{transform:scale(0.96);}
+.btn-green{background:rgba(16,185,129,0.15);color:#10b981;border:1px solid rgba(16,185,129,0.3);}
+.btn-green:hover{background:rgba(16,185,129,0.25);}
+.btn-red{background:rgba(240,72,62,0.15);color:#f0483e;border:1px solid rgba(240,72,62,0.3);}
+.btn-red:hover{background:rgba(240,72,62,0.25);}
+.btn-yellow{background:rgba(245,158,11,0.15);color:#f59e0b;border:1px solid rgba(245,158,11,0.3);}
+.btn-blue{background:rgba(59,130,246,0.15);color:#3b82f6;border:1px solid rgba(59,130,246,0.3);}
+.btn-violet{background:rgba(139,92,246,0.15);color:#8b5cf6;border:1px solid rgba(139,92,246,0.3);}
+.btn-primary{background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;box-shadow:0 3px 10px rgba(240,72,62,0.3);}
+.btn-primary:hover{box-shadow:0 5px 16px rgba(240,72,62,0.45);}
+.btn-sm{padding:5px 10px;font-size:11px;}
+.btn-lg{padding:11px 20px;font-size:14px;}
+.quick-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:20px;}
+.qa-card{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px;cursor:pointer;transition:all 0.2s;text-align:center;}
+.qa-card:hover{border-color:var(--red);transform:translateY(-2px);}
+.qa-icon{font-size:28px;margin-bottom:6px;}
+.qa-label{font-size:12px;font-weight:600;color:var(--text2);}
+.filter-tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;}
+.ftab{padding:6px 14px;background:var(--bg);border:1px solid var(--border);border-radius:8px;font-size:12px;font-weight:600;color:var(--muted);cursor:pointer;transition:all 0.15s;}
+.ftab.on{background:var(--red);color:#fff;border-color:var(--red);}
+.settings-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.scard{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;}
+.scard h3{font-family:'Baloo 2',cursive;font-size:15px;font-weight:700;color:#fff;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.sfield{margin-bottom:12px;}
+.sfield label{display:block;font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:5px;}
+.sfield input,.sfield textarea,.sfield select{width:100%;padding:10px 12px;background:var(--bg);border:1.5px solid var(--border);border-radius:8px;color:#fff;font-size:13px;outline:none;font-family:'Inter',sans-serif;transition:border-color 0.2s;}
+.sfield input:focus,.sfield textarea:focus{border-color:var(--red);}
+.sfield textarea{resize:vertical;min-height:70px;}
+.sfield select option{background:var(--card);}
+.save-btn{width:100%;padding:11px;background:linear-gradient(135deg,var(--red),var(--red2));color:#fff;border:none;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;font-family:'Baloo 2',cursive;margin-top:8px;}
+.save-btn:active{transform:scale(0.98);}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);}
+.toggle-row:last-child{border-bottom:none;}
+.tr-info h4{font-size:13px;font-weight:600;color:#fff;}
+.tr-info p{font-size:11px;color:var(--muted);margin-top:2px;}
+.toggle{width:44px;height:24px;background:var(--border);border-radius:12px;position:relative;cursor:pointer;transition:background 0.2s;flex-shrink:0;}
+.toggle.on{background:var(--green);}
+.toggle::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;background:#fff;border-radius:50%;transition:transform 0.2s;box-shadow:0 2px 4px rgba(0,0,0,0.3);}
+.toggle.on::after{transform:translateX(20px);}
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.7);z-index:500;align-items:center;justify-content:center;}
+.modal-overlay.open{display:flex;}
+.modal{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:24px;width:420px;max-width:90vw;max-height:90vh;overflow-y:auto;}
+.modal h2{font-family:'Baloo 2',cursive;font-size:18px;font-weight:700;color:#fff;margin-bottom:16px;}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;}
+.game-ctrl{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:18px;margin-bottom:16px;}
+.gc-title{font-family:'Baloo 2',cursive;font-size:16px;font-weight:700;color:#fff;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.num-picker{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px;}
+.np-btn{padding:12px;background:var(--bg);border:2px solid var(--border);border-radius:10px;color:var(--text2);font-size:16px;font-weight:800;cursor:pointer;text-align:center;transition:all 0.15s;font-family:'Baloo 2',cursive;}
+.np-btn:hover,.np-btn.sel{border-color:var(--red);background:rgba(240,72,62,0.1);color:var(--red);}
+.period-status{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px;}
+.ps-item{background:var(--bg);border:1px solid var(--border);border-radius:10px;padding:12px;text-align:center;}
+.ps-val{font-family:'Baloo 2',cursive;font-size:20px;font-weight:800;color:#fff;}
+.ps-lbl{font-size:10px;color:var(--muted);margin-top:2px;}
+.admin-toast{position:fixed;bottom:20px;right:20px;background:#1e293b;border:1px solid var(--border);color:#fff;padding:12px 20px;border-radius:12px;font-size:13px;font-weight:500;z-index:999;opacity:0;transform:translateY(10px);transition:all 0.3s;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,0.4);max-width:320px;}
+.admin-toast.show{opacity:1;transform:translateY(0);}
+.admin-toast.success{border-color:var(--green);}
+.admin-toast.error{border-color:var(--red);}
+@media(max-width:900px){.sidebar{transform:translateX(-100%);}
+.sidebar.open{transform:translateX(0);}
+.main{margin-left:0;}
+.stats-grid{grid-template-columns:1fr 1fr;}
+.settings-grid{grid-template-columns:1fr;}
+.quick-grid{grid-template-columns:1fr 1fr;}}
+@media(max-width:600px){.stats-grid{grid-template-columns:1fr 1fr;}table{font-size:12px;}th,td{padding:8px 10px;}}
+.empty-state{text-align:center;padding:32px;color:var(--muted);}
+.divider{height:1px;background:var(--border);margin:16px 0;}
+.text-green{color:var(--green);}
+.text-red{color:var(--red);}
+.text-yellow{color:var(--yellow);}
+.text-blue{color:var(--blue);}
+.fw-700{font-weight:700;}
+.mobile-menu-btn{display:none;background:var(--card);border:1px solid var(--border);color:#fff;padding:8px;border-radius:8px;cursor:pointer;font-size:18px;}
+@media(max-width:900px){.mobile-menu-btn{display:block;}}
+/* Broadcast banner preview */
+.broadcast-preview{background:linear-gradient(90deg,#fffbeb,#fef9c3);border:1px solid #fde68a;border-radius:10px;padding:10px 14px;font-size:13px;color:#92400e;margin-top:10px;display:none;}
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login-wrap" id="loginWrap">
+  <div class="login-box">
+    <div class="lb-logo">
+      <span class="lb-logo-icon">🎰</span>
+      <h1>BigWin Admin</h1>
+      <p>Master Control Panel v3.0</p>
+    </div>
+    <label class="lf-label">Username</label>
+    <input class="lf-input" type="text" id="aUser" placeholder="admin">
+    <label class="lf-label">Password</label>
+    <input class="lf-input" type="password" id="aPass" placeholder="••••••••" onkeypress="if(event.key==='Enter')adminLogin()">
+    <div class="lf-err" id="aErr"></div>
+    <button class="lf-btn" onclick="adminLogin()">🔐 Access Panel</button>
+    <p class="lf-hint">Default: admin / admin123 — Change after first login!</p>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="admin-layout" id="adminDash" style="display:none">
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <span class="sl-icon">🎰</span>
+      <div class="sl-text"><h2>BigWin</h2><p>Admin Panel v3.0</p></div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-section-label">Overview</div>
+      <div class="nav-item active" onclick="showPage('dashboard')" id="nl-dashboard"><span class="nav-icon">📊</span>Dashboard</div>
+      <div class="nav-item" onclick="showPage('game')" id="nl-game"><span class="nav-icon">🎮</span>Game Control</div>
+      <div class="nav-section-label" style="margin-top:8px">Users</div>
+      <div class="nav-item" onclick="showPage('users')" id="nl-users"><span class="nav-icon">👥</span>All Users</div>
+      <div class="nav-item" onclick="showPage('bets')" id="nl-bets"><span class="nav-icon">🎯</span>Bet Records</div>
+      <div class="nav-item" onclick="showPage('history')" id="nl-history"><span class="nav-icon">📋</span>Game History</div>
+      <div class="nav-section-label" style="margin-top:8px">Finance</div>
+      <div class="nav-item" onclick="showPage('recharges')" id="nl-recharges"><span class="nav-icon">💳</span>Recharges <span class="nav-badge" id="nb-rech">0</span></div>
+      <div class="nav-item" onclick="showPage('withdraws')" id="nl-withdraws"><span class="nav-icon">💸</span>Withdrawals <span class="nav-badge" id="nb-with">0</span></div>
+      <div class="nav-section-label" style="margin-top:8px">Config</div>
+      <div class="nav-item" onclick="showPage('broadcast')" id="nl-broadcast"><span class="nav-icon">📢</span>Broadcast</div>
+      <div class="nav-item" onclick="showPage('settings')" id="nl-settings"><span class="nav-icon">⚙️</span>Settings</div>
+    </div>
+    <div class="sidebar-footer">
+      <div class="nav-item" onclick="adminLogout()" style="color:var(--red)"><span class="nav-icon">🚪</span>Logout</div>
+    </div>
+  </div>
+
+  <div class="main" id="mainContent">
+    <div class="topbar">
+      <div style="display:flex;align-items:center;gap:10px">
+        <button class="mobile-menu-btn" onclick="toggleSidebar()">☰</button>
+        <div class="page-title" id="pageTitle">Dashboard</div>
+      </div>
+      <div class="topbar-right">
+        <div class="tb-badge"><span class="online-dot"></span>Live</div>
+        <div class="tb-badge" id="tbTime">--:--</div>
+        <button class="btn btn-primary btn-sm" onclick="showPage('recharges')">⚡ Pending: <span id="topPending">0</span></button>
+      </div>
+    </div>
+    <div id="pageContent"></div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modalContent"></div>
+</div>
+<div class="admin-toast" id="adminToast"></div>
+
+<script>
+const D = {
+  get: k => { try { return JSON.parse(localStorage.getItem(k)||'null'); } catch(e) { return null; } },
+  set: (k,v) => localStorage.setItem(k,JSON.stringify(v)),
+};
+const getData = () => ({
+  users:     D.get('bw_users')    ||[],
+  bets:      D.get('bw_bets')     ||[],
+  history:   D.get('bw_history')  ||{3:[],5:[],1:[]},
+  recharges: D.get('bw_recharges')||[],
+  withdraws: D.get('bw_withdraws')||[],
+  settings:  D.get('bw_settings') ||{upi:'bigwin@upi',notice:'Welcome!',minRecharge:100,minWithdraw:200,colorMult:1.95,numMult:9,violetMult:4.5,maintenanceMode:false,autoResult:true,gameActive:true},
+  admin:     D.get('bw_admin')    ||{username:'admin',password:'admin123'},
+});
+const saveData = (d) => {
+  D.set('bw_users',    d.users);
+  D.set('bw_bets',     d.bets);
+  D.set('bw_history',  d.history);
+  D.set('bw_recharges',d.recharges);
+  D.set('bw_withdraws',d.withdraws);
+  D.set('bw_settings', d.settings);
+  D.set('bw_admin',    d.admin);
+};
+const $ = id => document.getElementById(id);
+const setText = (id,v) => { const e=$(id); if(e) e.textContent=v; };
+
+setInterval(()=>setText('tbTime', new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'})),1000);
+
+function refreshBadges() {
+  const d = getData();
+  const pr = d.recharges.filter(r=>r.status==='Pending').length;
+  const pw = d.withdraws.filter(w=>w.status==='Pending').length;
+  setText('nb-rech', pr); setText('nb-with', pw); setText('topPending', pr+pw);
+}
+setInterval(refreshBadges, 3000);
+
+function adminLogin() {
+  const u=$('aUser').value.trim(), p=$('aPass').value.trim();
+  const creds = getData().admin;
+  if(u===creds.username && p===creds.password){
+    $('loginWrap').style.display='none';
+    $('adminDash').style.display='flex';
+    showPage('dashboard');
+    refreshBadges();
+  } else {
+    $('aErr').textContent='Invalid credentials!';
+  }
+}
+function adminLogout() {
+  $('loginWrap').style.display='flex';
+  $('adminDash').style.display='none';
+}
+
+function showPage(page) {
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  const nl=$('nl-'+page); if(nl) nl.classList.add('active');
+  const titles={dashboard:'📊 Dashboard',game:'🎮 Game Control',users:'👥 Users',bets:'🎯 Bet Records',history:'📋 Game History',recharges:'💳 Recharges',withdraws:'💸 Withdrawals',broadcast:'📢 Broadcast',settings:'⚙️ Settings'};
+  setText('pageTitle', titles[page]||page);
+  const pages={dashboard:renderDashboard,game:renderGame,users:renderUsers,bets:renderBets,history:renderHistory,recharges:renderRecharges,withdraws:renderWithdraws,broadcast:renderBroadcast,settings:renderSettings};
+  if(pages[page]) pages[page]();
+  $('sidebar').classList.remove('open');
+}
+
+function toggleSidebar() { $('sidebar').classList.toggle('open'); }
+
+// ===== DASHBOARD =====
+function renderDashboard() {
+  const d = getData();
+  const allHistory = [...(d.history[3]||[]), ...(d.history[5]||[]), ...(d.history[1]||[])];
+  const totalBal   = d.users.reduce((s,u)=>s+(u.balance||0),0);
+  const totalRech  = d.recharges.filter(r=>r.status==='Success').reduce((s,r)=>s+r.amount,0);
+  const totalWith  = d.withdraws.filter(w=>w.status==='Success').reduce((s,w)=>s+w.amount,0);
+  const pendRech   = d.recharges.filter(r=>r.status==='Pending').length;
+  const pendWith   = d.withdraws.filter(w=>w.status==='Pending').length;
+  const winBets    = d.bets.filter(b=>b.status==='win').length;
+  const winRate    = d.bets.length ? Math.round(winBets/d.bets.length*100) : 0;
+  const profit     = parseFloat((totalRech - totalWith - totalBal).toFixed(2));
+
+  $('pageContent').innerHTML = `
+    <div class="stats-grid">
+      <div class="stat-card sc-b"><div class="stat-icon">👥</div><div class="stat-val">${d.users.length}</div><div class="stat-label">Total Users</div><div class="stat-change sc-up">▲ Registered</div></div>
+      <div class="stat-card sc-g"><div class="stat-icon">💰</div><div class="stat-val">₹${totalBal.toFixed(0)}</div><div class="stat-label">User Balances</div><div class="stat-change sc-up">Wallet funds</div></div>
+      <div class="stat-card sc-r"><div class="stat-icon">💳</div><div class="stat-val" style="color:var(--yellow)">${pendRech}</div><div class="stat-label">Pending Recharges</div><div class="stat-change sc-down">${pendRech>0?'⚠️ Action needed':'✅ All clear'}</div></div>
+      <div class="stat-card sc-y"><div class="stat-icon">💸</div><div class="stat-val" style="color:var(--yellow)">${pendWith}</div><div class="stat-label">Pending Withdrawals</div><div class="stat-change sc-down">${pendWith>0?'⚠️ Action needed':'✅ All clear'}</div></div>
+      <div class="stat-card sc-g"><div class="stat-icon">📈</div><div class="stat-val">₹${totalRech.toFixed(0)}</div><div class="stat-label">Total Recharged</div></div>
+      <div class="stat-card sc-r"><div class="stat-icon">📉</div><div class="stat-val">₹${totalWith.toFixed(0)}</div><div class="stat-label">Total Withdrawn</div></div>
+      <div class="stat-card sc-v"><div class="stat-icon">🎮</div><div class="stat-val">${d.bets.length}</div><div class="stat-label">Total Bets</div><div class="stat-change sc-up">${winRate}% win rate</div></div>
+      <div class="stat-card sc-g"><div class="stat-icon">💎</div><div class="stat-val" style="color:${profit>=0?'var(--green)':'var(--red)'}">₹${Math.abs(profit).toFixed(0)}</div><div class="stat-label">Platform Profit</div><div class="stat-change ${profit>=0?'sc-up':'sc-down'}">${profit>=0?'▲ Profit':'▼ Loss'}</div></div>
+    </div>
+
+    <div style="margin-bottom:16px">
+      <div style="font-family:'Baloo 2',cursive;font-size:14px;color:var(--text2);margin-bottom:10px;">⚡ Quick Actions</div>
+      <div class="quick-grid">
+        <div class="qa-card" onclick="showPage('recharges')"><div class="qa-icon">✅</div><div class="qa-label">Approve Recharge</div></div>
+        <div class="qa-card" onclick="showPage('withdraws')"><div class="qa-icon">💸</div><div class="qa-label">Process Withdrawal</div></div>
+        <div class="qa-card" onclick="showPage('users')"><div class="qa-icon">👤</div><div class="qa-label">Manage Users</div></div>
+        <div class="qa-card" onclick="showPage('game')"><div class="qa-icon">🎮</div><div class="qa-label">Game Control</div></div>
+        <div class="qa-card" onclick="showPage('broadcast')"><div class="qa-icon">📢</div><div class="qa-label">Broadcast Notice</div></div>
+        <div class="qa-card" onclick="showAddUserModal()"><div class="qa-icon">➕</div><div class="qa-label">Add User</div></div>
+        <div class="qa-card" onclick="exportUsersCSV()"><div class="qa-icon">📥</div><div class="qa-label">Export Users CSV</div></div>
+        <div class="qa-card" onclick="showPage('settings')"><div class="qa-icon">⚙️</div><div class="qa-label">Settings</div></div>
+      </div>
+    </div>
+
+    ${pendRech>0?`<div class="table-card">
+      <div class="tc-header"><div class="tc-title">⚡ Pending Recharges <span class="badge b-yellow">${pendRech}</span></div><button class="btn btn-blue btn-sm" onclick="showPage('recharges')">View All →</button></div>
+      <table><thead><tr><th>User</th><th>Amount</th><th>UTR</th><th>Time</th><th>Actions</th></tr></thead>
+      <tbody>${d.recharges.filter(r=>r.status==='Pending').slice(0,5).map(r=>`<tr>
+        <td class="fw-700">${r.username}</td><td class="text-green fw-700">₹${r.amount}</td>
+        <td style="color:var(--muted)">${r.utr}</td><td style="color:var(--muted);font-size:11px">${r.time}</td>
+        <td><div style="display:flex;gap:5px"><button class="btn btn-green btn-sm" onclick="approveRecharge(${r.id})">✅ Approve</button><button class="btn btn-red btn-sm" onclick="rejectRecharge(${r.id})">❌ Reject</button></div></td>
+      </tr>`).join('')}</tbody></table></div>`:''}
+
+    ${pendWith>0?`<div class="table-card">
+      <div class="tc-header"><div class="tc-title">⚡ Pending Withdrawals <span class="badge b-yellow">${pendWith}</span></div><button class="btn btn-blue btn-sm" onclick="showPage('withdraws')">View All →</button></div>
+      <table><thead><tr><th>User</th><th>Amount</th><th>UPI</th><th>Time</th><th>Actions</th></tr></thead>
+      <tbody>${d.withdraws.filter(w=>w.status==='Pending').slice(0,5).map(w=>`<tr>
+        <td class="fw-700">${w.username}</td><td class="text-red fw-700">₹${w.amount}</td>
+        <td style="color:var(--muted)">${w.upi}</td><td style="color:var(--muted);font-size:11px">${w.time}</td>
+        <td><div style="display:flex;gap:5px"><button class="btn btn-green btn-sm" onclick="approveWithdraw(${w.id})">✅ Paid</button><button class="btn btn-red btn-sm" onclick="rejectWithdraw(${w.id})">❌ Reject</button></div></td>
+      </tr>`).join('')}</tbody></table></div>`:''}
+
+    <div class="table-card">
+      <div class="tc-header"><div class="tc-title">📋 Recent Results (All Modes)</div></div>
+      <table><thead><tr><th>Period</th><th>Number</th><th>Colour</th><th>Size</th><th>Time</th></tr></thead>
+      <tbody>${allHistory.slice(0,10).map(h=>`<tr>
+        <td style="color:var(--muted);font-size:11px">${h.period}</td>
+        <td><span style="background:${h.hex};color:#fff;padding:3px 12px;border-radius:20px;font-weight:800;font-size:13px">${h.num}</span></td>
+        <td style="color:${h.hex};font-weight:700">${h.color}</td>
+        <td><span class="badge ${h.bigSmall==='Big'?'b-blue':'b-violet'}">${h.bigSmall||'—'}</span></td>
+        <td style="color:var(--muted);font-size:11px">${h.time||'—'}</td>
+      </tr>`).join('')||'<tr><td colspan="5" class="empty-state">No history</td></tr>'}</tbody></table>
+    </div>`;
+}
+
+// ===== GAME CONTROL =====
+function renderGame() {
+  const d = getData();
+  const pendingBets = d.bets.filter(b=>b.status==='pending');
+  const greenAmt = pendingBets.filter(b=>b.choice==='green').reduce((s,b)=>s+b.amount,0);
+  const redAmt   = pendingBets.filter(b=>b.choice==='red').reduce((s,b)=>s+b.amount,0);
+  const violetAmt= pendingBets.filter(b=>b.choice==='violet').reduce((s,b)=>s+b.amount,0);
+
+  $('pageContent').innerHTML = `
+    <div class="game-ctrl">
+      <div class="gc-title">📊 Current Period Active Bets</div>
+      <div class="period-status">
+        <div class="ps-item"><div class="ps-val">${pendingBets.length}</div><div class="ps-lbl">Active Bets</div></div>
+        <div class="ps-item"><div class="ps-val" style="color:var(--yellow)">₹${(greenAmt+redAmt+violetAmt).toFixed(0)}</div><div class="ps-lbl">Total Bet Amt</div></div>
+        <div class="ps-item"><div class="ps-val" style="color:var(--green)">${d.history[3]?d.history[3].length:0}</div><div class="ps-lbl">Rounds Played (3m)</div></div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:14px">
+        <div style="background:rgba(6,185,111,0.1);border:1px solid rgba(6,185,111,0.3);border-radius:10px;padding:12px;text-align:center">
+          <div style="font-size:11px;color:var(--green);font-weight:600;margin-bottom:4px">🟢 Green Bets</div>
+          <div style="font-family:'Baloo 2',cursive;font-size:18px;font-weight:800;color:var(--green)">₹${greenAmt.toFixed(0)}</div>
+          <div style="font-size:10px;color:var(--muted)">${pendingBets.filter(b=>b.choice==='green').length} players</div>
+        </div>
+        <div style="background:rgba(139,92,246,0.1);border:1px solid rgba(139,92,246,0.3);border-radius:10px;padding:12px;text-align:center">
+          <div style="font-size:11px;color:var(--violet);font-weight:600;margin-bottom:4px">🟣 Violet Bets</div>
+          <div style="font-family:'Baloo 2',cursive;font-size:18px;font-weight:800;color:var(--violet)">₹${violetAmt.toFixed(0)}</div>
+          <div style="font-size:10px;color:var(--muted)">${pendingBets.filter(b=>b.choice==='violet').length} players</div>
+        </div>
+        <div style="background:rgba(240,72,62,0.1);border:1px solid rgba(240,72,62,0.3);border-radius:10px;padding:12px;text-align:center">
+          <div style="font-size:11px;color:var(--red);font-weight:600;margin-bottom:4px">🔴 Red Bets</div>
+          <div style="font-family:'Baloo 2',cursive;font-size:18px;font-weight:800;color:var(--red)">₹${redAmt.toFixed(0)}</div>
+          <div style="font-size:10px;color:var(--muted)">${pendingBets.filter(b=>b.choice==='red').length} players</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="game-ctrl">
+      <div class="gc-title">🎯 Force Next Result</div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Select number → click Force. Resolves all pending bets immediately.</div>
+      <div class="num-picker" id="numPicker">
+        ${[0,1,2,3,4,5,6,7,8,9].map(n=>`<div class="np-btn" onclick="selectForceNum(${n},this)" data-num="${n}">${n}<div style="font-size:9px;color:var(--muted)">${n===0?'V+R':n===5?'V+G':n%2===0?'Red':'Green'}</div></div>`).join('')}
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button class="btn btn-primary btn-lg" onclick="forceResult()">🎯 Force This Result</button>
+        <button class="btn btn-yellow btn-lg" onclick="randomResult()">🎲 Random Result</button>
+        <button class="btn btn-blue btn-lg" onclick="clearAllPendingBets()">↩️ Refund & Clear Bets</button>
+      </div>
+      <div style="font-size:11px;color:var(--muted);margin-top:10px">⚠️ Force result immediately resolves all pending bets for the current period</div>
+    </div>
+
+    <div class="table-card">
+      <div class="tc-header"><div class="tc-title">🔢 Bets Per Number (Current Period)</div></div>
+      <table><thead><tr><th>Number</th><th>Colour</th><th>Players</th><th>Total Bet</th><th>Payout If Win</th></tr></thead>
+      <tbody>${[0,1,2,3,4,5,6,7,8,9].map(n=>{
+        const color=n===0?'Violet+Red':n===5?'Violet+Green':n%2===0?'Red':'Green';
+        const hex=n===0||n===5?'var(--violet)':n%2===0?'var(--red)':'var(--green)';
+        const count=pendingBets.filter(b=>b.choice===String(n)).length;
+        const amt=pendingBets.filter(b=>b.choice===String(n)).reduce((s,b)=>s+b.amount,0);
+        return `<tr><td><span style="background:${hex};color:#fff;padding:3px 12px;border-radius:20px;font-weight:800">${n}</span></td>
+          <td style="color:${hex};font-weight:600">${color}</td><td>${count}</td>
+          <td class="fw-700">₹${amt.toFixed(0)}</td><td style="color:var(--red)">₹${(amt*9).toFixed(0)}</td></tr>`;}).join('')}
+      </tbody></table>
+    </div>`;
+}
+
+let selectedForceNum = null;
+function selectForceNum(n, el) {
+  document.querySelectorAll('.np-btn').forEach(b=>b.classList.remove('sel'));
+  el.classList.add('sel'); selectedForceNum = n;
+}
+function forceResult() {
+  if(selectedForceNum === null) { showAdminToast('❌ Select a number first!','error'); return; }
+  if(!confirm(`Force result = ${selectedForceNum}? This will resolve all pending bets!`)) return;
+  const saved = selectedForceNum;
+  processGameResult(saved);
+  selectedForceNum = null;
+  document.querySelectorAll('.np-btn').forEach(b=>b.classList.remove('sel'));
+  showAdminToast(`✅ Result forced: Number ${saved}`,'success');
+  renderGame();
+}
+function randomResult() {
+  if(!confirm('Process a random result?')) return;
+  processGameResult(Math.floor(Math.random()*10));
+  showAdminToast('✅ Random result processed!','success');
+  renderGame();
+}
+function processGameResult(num) {
+  const d = getData();
+  let color, hex, bigSmall;
+  if(num===0){color='Violet+Red';hex='#7c3aed';}
+  else if(num===5){color='Violet+Green';hex='#7c3aed';}
+  else if(num%2===0){color='Red';hex='#f0483e';}
+  else{color='Green';hex='#06b96f';}
+  bigSmall=num>=5?'Big':'Small';
+  const pid=new Date().getFullYear()+String(new Date().getMonth()+1).padStart(2,'0')+String(new Date().getDate()).padStart(2,'0')+'ADM';
+  if(!d.history[3]) d.history[3]=[];
+  d.history[3].unshift({num,color,hex,bigSmall,period:pid,time:new Date().toLocaleTimeString()});
+  const mult = d.settings.colorMult || 1.95;
+  const numMult = d.settings.numMult || 9;
+  d.bets.filter(b=>b.status==='pending').forEach(bet=>{
+    let won=false;
+    if(bet.choice==='green'&&color.includes('Green'))won=true;
+    if(bet.choice==='red'&&color.includes('Red'))won=true;
+    if(bet.choice==='violet'&&color.includes('Violet'))won=true;
+    if(bet.choice===String(num))won=true;
+    if(won){
+      const m=bet.choice==='violet'?(d.settings.violetMult||4.5):bet.choice.length===1?numMult:mult;
+      const win=parseFloat((bet.amount*m).toFixed(2));
+      const u=d.users.find(x=>x.username===bet.username);
+      if(u){u.balance=parseFloat((u.balance+win).toFixed(2));u.wins=(u.wins||0)+1;u.bets=(u.bets||0)+1;}
+      bet.status='win';bet.winAmt=win;
+    } else {
+      bet.status='lose';
+      const u=d.users.find(x=>x.username===bet.username);
+      if(u){u.bets=(u.bets||0)+1;}
+    }
+  });
+  saveData(d);
+}
+function clearAllPendingBets(){
+  if(!confirm('Refund & clear all pending bets?')) return;
+  const d=getData();
+  d.bets.filter(b=>b.status==='pending').forEach(bet=>{
+    const u=d.users.find(x=>x.username===bet.username);
+    if(u)u.balance=parseFloat((u.balance+bet.amount).toFixed(2));
+    bet.status='refunded';
+  });
+  saveData(d);showAdminToast('✅ All pending bets refunded!','success');renderGame();
+}
+
+// ===== USERS =====
+function renderUsers(filter='') {
+  const d = getData();
+  const users = filter ? d.users.filter(u=>u.username.toLowerCase().includes(filter.toLowerCase())) : d.users;
+  $('pageContent').innerHTML = `
+    <div class="tc-header" style="background:var(--card);border:1px solid var(--border);border-radius:14px 14px 0 0;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px">
+      <div class="tc-title">👥 All Users <span class="badge b-blue">${users.length}</span></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <input class="search-inp" placeholder="🔍 Search username..." oninput="renderUsers(this.value)" value="${filter}">
+        <button class="btn btn-primary btn-sm" onclick="showAddUserModal()">➕ Add User</button>
+        <button class="btn btn-yellow btn-sm" onclick="showAddBalanceModal()">💰 Add Balance</button>
+        <button class="btn btn-blue btn-sm" onclick="exportUsersCSV()">📥 CSV</button>
+      </div>
+    </div>
+    <div class="table-card" style="border-radius:0 0 14px 14px;border-top:none">
+      <table><thead><tr><th>#</th><th>Username</th><th>Balance</th><th>VIP</th><th>Bets</th><th>Win%</th><th>Recharged</th><th>Status</th><th>Actions</th></tr></thead>
+      <tbody>${users.length?users.map((u,i)=>{
+        const vip=getVipLabel(u.bets||0); const refEarned='₹'+(u.referralEarnings||0).toFixed(0);
+        const wr=u.bets>0?Math.round((u.wins||0)/u.bets*100):0;
+        return `<tr>
+          <td style="color:var(--muted)">${i+1}</td>
+          <td class="fw-700">${u.username}</td>
+          <td class="text-green fw-700">₹${(u.balance||0).toFixed(2)}</td>
+          <td style="font-size:12px">${vip}</td>
+          <td>${u.bets||0}</td>
+          <td>${wr}%</td>
+          <td>₹${u.totalRecharge||0}</td>
+          <td><span class="badge ${u.status==='blocked'?'b-red':'b-green'}">${u.status==='blocked'?'Blocked':'Active'}</span></td>
+          <td><div style="display:flex;gap:4px;flex-wrap:wrap">
+            <button class="btn btn-green btn-sm" onclick="quickAddBalance('${u.username}')">+₹</button>
+            <button class="btn btn-red btn-sm" onclick="quickDeduct('${u.username}')">-₹</button>
+            <button class="btn ${u.status==='blocked'?'btn-green':'btn-yellow'} btn-sm" onclick="toggleBlock('${u.username}')">${u.status==='blocked'?'Unblock':'Block'}</button>
+            <button class="btn btn-red btn-sm" onclick="deleteUser('${u.username}')">🗑</button>
+          </div></td>
+        </tr>`;}).join(''):'<tr><td colspan="9" class="empty-state">No users found</td></tr>'}</tbody></table>
+    </div>`;
+}
+function getVipLabel(bets){
+  if(bets>=500) return '💎 Platinum';
+  if(bets>=100) return '🥇 Gold';
+  if(bets>=20)  return '🥈 Silver';
+  return '🥉 Bronze';
+}
+function showAddUserModal(){
+  $('modalContent').innerHTML=`<h2>➕ Add New User</h2>
+    <div class="sfield"><label>Username</label><input id="mu-user" class="lf-input" placeholder="Username"></div>
+    <div class="sfield"><label>Password</label><input id="mu-pass" class="lf-input" type="password" placeholder="Min 6 chars"></div>
+    <div class="sfield"><label>Starting Balance (₹)</label><input id="mu-bal" class="lf-input" type="number" placeholder="0" value="0"></div>
+    <div class="modal-actions"><button class="btn btn-primary" onclick="createUser()">✅ Create</button><button class="btn btn-red" onclick="closeModal()">Cancel</button></div>`;
+  openModal();
+}
+function createUser(){
+  const u=$('mu-user').value.trim(),p=$('mu-pass').value.trim(),bal=parseFloat($('mu-bal').value)||0;
+  if(!u||!p){showAdminToast('❌ Fill all fields','error');return;}
+  if(p.length<6){showAdminToast('❌ Password min 6 chars','error');return;}
+  const d=getData();
+  if(d.users.find(x=>x.username===u)){showAdminToast('❌ Username exists!','error');return;}
+  const code=Math.random().toString(36).substring(2,8).toUpperCase();
+  d.users.push({username:u,password:p,usercode:code,balance:bal,bets:0,wins:0,losses:0,totalRecharge:0,totalWithdraw:0,referralEarnings:0,teamCount:0,winStreak:0,bestStreak:0,status:'active',joined:new Date().toLocaleString()});
+  saveData(d);closeModal();renderUsers();
+  showAdminToast(`✅ User ${u} created!`,'success');
+}
+function showAddBalanceModal(){
+  $('modalContent').innerHTML=`<h2>💰 Add Balance</h2>
+    <div class="sfield"><label>Username</label><input id="ab-user" class="lf-input" placeholder="Username"></div>
+    <div class="sfield"><label>Amount (₹)</label><input id="ab-amt" class="lf-input" type="number" placeholder="Amount"></div>
+    <div class="sfield"><label>Note (Optional)</label><input id="ab-note" class="lf-input" placeholder="e.g. Bonus, Refund"></div>
+    <div class="modal-actions"><button class="btn btn-green" onclick="addBalanceFromModal()">💰 Add</button><button class="btn btn-red" onclick="closeModal()">Cancel</button></div>`;
+  openModal();
+}
+function addBalanceFromModal(){
+  const username=$('ab-user').value.trim(),amt=parseFloat($('ab-amt').value)||0;
+  if(!username||amt<=0){showAdminToast('❌ Enter username and amount','error');return;}
+  quickAddBalance(username,amt);closeModal();
+}
+function quickAddBalance(username,amt){
+  if(!amt) amt=parseFloat(prompt(`Add how much to ${username}?`)||'0');
+  if(!amt||amt<=0) return;
+  const d=getData(),u=d.users.find(x=>x.username===username);
+  if(!u){showAdminToast('❌ User not found','error');return;}
+  u.balance=parseFloat((u.balance+amt).toFixed(2));
+  saveData(d);renderUsers();
+  showAdminToast(`✅ ₹${amt} added to ${username}`,'success');
+}
+function quickDeduct(username){
+  const amt=parseFloat(prompt(`Deduct how much from ${username}?`)||'0');
+  if(!amt||amt<=0) return;
+  const d=getData(),u=d.users.find(x=>x.username===username);
+  if(!u){showAdminToast('❌ User not found','error');return;}
+  if(amt>u.balance){showAdminToast('❌ Exceeds balance','error');return;}
+  u.balance=parseFloat((u.balance-amt).toFixed(2));
+  saveData(d);renderUsers();
+  showAdminToast(`✅ ₹${amt} deducted from ${username}`,'success');
+}
+function toggleBlock(username){
+  const d=getData(),u=d.users.find(x=>x.username===username);
+  if(!u) return;
+  u.status=u.status==='blocked'?'active':'blocked';
+  saveData(d);renderUsers();
+  showAdminToast(`✅ ${username} ${u.status==='blocked'?'blocked':'unblocked'}`,'success');
+}
+function deleteUser(username){
+  if(!confirm(`Delete user ${username}? Cannot be undone!`)) return;
+  const d=getData();d.users=d.users.filter(u=>u.username!==username);
+  saveData(d);renderUsers();
+  showAdminToast(`✅ User ${username} deleted`,'success');
+}
+
+// ===== EXPORT CSV =====
+function exportUsersCSV(){
+  const d=getData();
+  const rows=[['Username','Balance','Bets','Wins','Win%','Recharged','Withdrawn','Status','Joined']];
+  d.users.forEach(u=>{
+    const wr=u.bets>0?Math.round((u.wins||0)/u.bets*100):0;
+    rows.push([u.username,(u.balance||0).toFixed(2),u.bets||0,u.wins||0,wr+'%',u.totalRecharge||0,u.totalWithdraw||0,u.status||'active',u.joined||'']);
+  });
+  const csv=rows.map(r=>r.join(',')).join('\n');
+  const a=document.createElement('a');
+  a.href='data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download='bigwin_users_'+new Date().toLocaleDateString('en-IN').replace(/\//g,'-')+'.csv';
+  a.click();
+  showAdminToast('✅ Users CSV downloaded!','success');
+}
+
+// ===== RECHARGES =====
+function renderRecharges(filter='all'){
+  const d=getData();
+  const all=d.recharges,pending=all.filter(r=>r.status==='Pending'),success=all.filter(r=>r.status==='Success'),failed=all.filter(r=>r.status==='Failed');
+  const list=filter==='all'?all:filter==='Pending'?pending:filter==='Success'?success:failed;
+  $('pageContent').innerHTML=`
+    <div class="filter-tabs">
+      <div class="ftab ${filter==='all'?'on':''}" onclick="renderRecharges('all')">All (${all.length})</div>
+      <div class="ftab ${filter==='Pending'?'on':''}" onclick="renderRecharges('Pending')">Pending (${pending.length})</div>
+      <div class="ftab ${filter==='Success'?'on':''}" onclick="renderRecharges('Success')">Success (${success.length})</div>
+      <div class="ftab ${filter==='Failed'?'on':''}" onclick="renderRecharges('Failed')">Failed (${failed.length})</div>
+    </div>
+    <div class="table-card">
+      <div class="tc-header"><div class="tc-title">💳 Recharge Requests</div><div>Total: <span class="text-green fw-700">₹${success.reduce((s,r)=>s+r.amount,0).toFixed(0)}</span></div></div>
+      <table><thead><tr><th>User</th><th>Amount</th><th>UTR</th><th>Status</th><th>Time</th><th>Actions</th></tr></thead>
+      <tbody>${list.length?list.map(r=>`<tr>
+        <td class="fw-700">${r.username}</td><td class="text-green fw-700">₹${r.amount}</td>
+        <td style="color:var(--muted);font-size:12px;font-family:monospace">${r.utr}</td>
+        <td><span class="badge ${r.status==='Success'?'b-green':r.status==='Failed'?'b-red':'b-yellow'}">${r.status}</span></td>
+        <td style="color:var(--muted);font-size:11px">${r.time}</td>
+        <td>${r.status==='Pending'?`<div style="display:flex;gap:5px"><button class="btn btn-green btn-sm" onclick="approveRecharge(${r.id})">✅</button><button class="btn btn-red btn-sm" onclick="rejectRecharge(${r.id})">❌</button></div>`:'<span style="color:var(--muted);font-size:12px">Done</span>'}</td>
+      </tr>`).join(''):'<tr><td colspan="6" class="empty-state">No records</td></tr>'}</tbody></table>
+    </div>`;
+}
+function approveRecharge(id){
+  const d=getData(),r=d.recharges.find(x=>x.id===id);
+  if(!r||r.status!=='Pending') return;
+  r.status='Success';
+  const u=d.users.find(x=>x.username===r.username);
+  if(u){
+    u.balance=parseFloat((u.balance+r.amount).toFixed(2));
+    u.totalRecharge=(u.totalRecharge||0)+r.amount;
+    // 5% referral commission on deposit
+    if(u.refby){
+      const refUser=d.users.find(x=>x.usercode===u.refby);
+      if(refUser){
+        const commRate=(d.settings.refCommission||5)/100;
+        const comm=parseFloat((r.amount*commRate).toFixed(2));
+        refUser.balance=parseFloat((refUser.balance+comm).toFixed(2));
+        refUser.referralEarnings=parseFloat(((refUser.referralEarnings||0)+comm).toFixed(2));
+      }
+    }
+  }
+  saveData(d);refreshBadges();
+  showAdminToast(`✅ ₹${r.amount} approved for ${r.username}`,'success');
+  renderRecharges('Pending');
+}
+function rejectRecharge(id){
+  if(!confirm('Reject this recharge?')) return;
+  const d=getData(),r=d.recharges.find(x=>x.id===id);
+  if(!r) return;r.status='Failed';
+  saveData(d);refreshBadges();
+  showAdminToast('❌ Recharge rejected','error');
+  renderRecharges('Pending');
+}
+
+// ===== WITHDRAWALS =====
+function renderWithdraws(filter='all'){
+  const d=getData();
+  const all=d.withdraws,pending=all.filter(w=>w.status==='Pending'),success=all.filter(w=>w.status==='Success'),failed=all.filter(w=>w.status==='Failed');
+  const list=filter==='all'?all:filter==='Pending'?pending:filter==='Success'?success:failed;
+  $('pageContent').innerHTML=`
+    <div class="filter-tabs">
+      <div class="ftab ${filter==='all'?'on':''}" onclick="renderWithdraws('all')">All (${all.length})</div>
+      <div class="ftab ${filter==='Pending'?'on':''}" onclick="renderWithdraws('Pending')">Pending (${pending.length})</div>
+      <div class="ftab ${filter==='Success'?'on':''}" onclick="renderWithdraws('Success')">Success (${success.length})</div>
+      <div class="ftab ${filter==='Failed'?'on':''}" onclick="renderWithdraws('Failed')">Failed (${failed.length})</div>
+    </div>
+    <div class="table-card">
+      <div class="tc-header"><div class="tc-title">💸 Withdrawal Requests</div><div>Total Paid: <span class="text-red fw-700">₹${success.reduce((s,w)=>s+w.amount,0).toFixed(0)}</span></div></div>
+      <table><thead><tr><th>User</th><th>Amount</th><th>UPI ID</th><th>Status</th><th>Time</th><th>Actions</th></tr></thead>
+      <tbody>${list.length?list.map(w=>`<tr>
+        <td class="fw-700">${w.username}</td><td class="text-red fw-700">₹${w.amount}</td>
+        <td style="color:var(--muted)">${w.upi}</td>
+        <td><span class="badge ${w.status==='Success'?'b-green':w.status==='Failed'?'b-red':'b-yellow'}">${w.status}</span></td>
+        <td style="color:var(--muted);font-size:11px">${w.time}</td>
+        <td>${w.status==='Pending'?`<div style="display:flex;gap:5px"><button class="btn btn-green btn-sm" onclick="approveWithdraw(${w.id})">✅ Paid</button><button class="btn btn-red btn-sm" onclick="rejectWithdraw(${w.id})">❌</button></div>`:'<span style="color:var(--muted);font-size:12px">Done</span>'}</td>
+      </tr>`).join(''):'<tr><td colspan="6" class="empty-state">No records</td></tr>'}</tbody></table>
+    </div>`;
+}
+function approveWithdraw(id){
+  const d=getData(),w=d.withdraws.find(x=>x.id===id);
+  if(!w||w.status!=='Pending') return;
+  w.status='Success';
+  const u=d.users.find(x=>x.username===w.username);
+  if(u)u.totalWithdraw=(u.totalWithdraw||0)+w.amount;
+  saveData(d);refreshBadges();
+  showAdminToast(`✅ Withdrawal ₹${w.amount} marked paid for ${w.username}`,'success');
+  renderWithdraws('Pending');
+}
+function rejectWithdraw(id){
+  if(!confirm('Reject withdrawal? Balance will be refunded.')) return;
+  const d=getData(),w=d.withdraws.find(x=>x.id===id);
+  if(!w) return;
+  if(w.status==='Pending'){
+    const u=d.users.find(x=>x.username===w.username);
+    if(u)u.balance=parseFloat((u.balance+w.amount).toFixed(2));
+  }
+  w.status='Failed';saveData(d);refreshBadges();
+  showAdminToast('✅ Withdrawal rejected — balance refunded','success');
+  renderWithdraws('Pending');
+}
+
+// ===== BETS =====
+function renderBets(filter='all',search=''){
+  const d=getData();
+  let list=d.bets;
+  if(filter!=='all') list=list.filter(b=>b.status===filter);
+  if(search) list=list.filter(b=>b.username.toLowerCase().includes(search.toLowerCase()));
+  $('pageContent').innerHTML=`
+    <div class="filter-tabs">
+      <div class="ftab ${filter==='all'?'on':''}" onclick="renderBets('all')">All (${d.bets.length})</div>
+      <div class="ftab ${filter==='pending'?'on':''}" onclick="renderBets('pending')">Pending (${d.bets.filter(b=>b.status==='pending').length})</div>
+      <div class="ftab ${filter==='win'?'on':''}" onclick="renderBets('win')">Win (${d.bets.filter(b=>b.status==='win').length})</div>
+      <div class="ftab ${filter==='lose'?'on':''}" onclick="renderBets('lose')">Lose (${d.bets.filter(b=>b.status==='lose').length})</div>
+    </div>
+    <div class="tc-header" style="background:var(--card);border:1px solid var(--border);border-radius:14px 14px 0 0;padding:14px 18px">
+      <div class="tc-title">🎯 Bet Records</div>
+      <input class="search-inp" placeholder="🔍 Filter by username..." oninput="renderBets('${filter}',this.value)" value="${search}">
+    </div>
+    <div class="table-card" style="border-radius:0 0 14px 14px;border-top:none">
+      <table><thead><tr><th>User</th><th>Period</th><th>Pick</th><th>Mode</th><th>Amount</th><th>Status</th><th>Win Amt</th></tr></thead>
+      <tbody>${list.slice(0,100).map(b=>`<tr>
+        <td class="fw-700">${b.username}</td>
+        <td style="color:var(--muted);font-size:11px">${b.period}</td>
+        <td><span style="background:${b.color};color:#fff;padding:2px 10px;border-radius:10px;font-size:12px;font-weight:700">${b.label}</span></td>
+        <td style="color:var(--muted)">${b.mode||3}m</td>
+        <td class="fw-700">₹${b.amount}</td>
+        <td><span class="badge ${b.status==='win'?'b-green':b.status==='lose'?'b-red':b.status==='refunded'?'b-blue':'b-yellow'}">${b.status}</span></td>
+        <td class="text-green">${b.winAmt?'₹'+b.winAmt:'—'}</td>
+      </tr>`).join('')||'<tr><td colspan="7" class="empty-state">No bets found</td></tr>'}</tbody></table>
+    </div>`;
+}
+
+// ===== HISTORY =====
+function renderHistory(){
+  const d=getData();
+  const allH=[...(d.history[3]||[]).map(h=>({...h,mode:'3m'})),...(d.history[5]||[]).map(h=>({...h,mode:'5m'})),...(d.history[1]||[]).map(h=>({...h,mode:'1m'}))];
+  $('pageContent').innerHTML=`
+    <div class="tc-header" style="background:var(--card);border:1px solid var(--border);border-radius:14px 14px 0 0;padding:14px 18px;display:flex;align-items:center;justify-content:space-between">
+      <div class="tc-title">📋 Game History <span class="badge b-blue">${allH.length} rounds</span></div>
+      <button class="btn btn-red btn-sm" onclick="clearHistory()">🗑 Clear</button>
+    </div>
+    <div class="table-card" style="border-radius:0 0 14px 14px;border-top:none">
+      <table><thead><tr><th>Period</th><th>Number</th><th>Colour</th><th>Size</th><th>Mode</th><th>Time</th></tr></thead>
+      <tbody>${allH.map(h=>`<tr>
+        <td style="color:var(--muted);font-size:11px">${h.period}</td>
+        <td><span style="background:${h.hex};color:#fff;padding:3px 14px;border-radius:20px;font-weight:800;font-size:13px">${h.num}</span></td>
+        <td style="color:${h.hex};font-weight:700">${h.color}</td>
+        <td><span class="badge ${h.bigSmall==='Big'?'b-blue':'b-violet'}">${h.bigSmall||'—'}</span></td>
+        <td style="color:var(--muted)">${h.mode||'3m'}</td>
+        <td style="color:var(--muted);font-size:11px">${h.time||'—'}</td>
+      </tr>`).join('')||'<tr><td colspan="6" class="empty-state">No history</td></tr>'}</tbody></table>
+    </div>`;
+}
+function clearHistory(){
+  if(!confirm('Clear all game history?')) return;
+  const d=getData();d.history={3:[],5:[],1:[]};saveData(d);renderHistory();
+  showAdminToast('✅ History cleared','success');
+}
+
+// ===== BROADCAST =====
+function renderBroadcast(){
+  const d=getData();
+  $('pageContent').innerHTML=`
+    <div class="scard" style="margin-bottom:16px">
+      <h3>📢 Broadcast Notice to All Players</h3>
+      <div class="sfield">
+        <label>Notice Message (shown in scrolling banner)</label>
+        <textarea id="bc-msg" rows="4" placeholder="Type your announcement...">${d.settings.notice||''}</textarea>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-bottom:10px">Preview:</div>
+      <div id="bc-preview" style="background:linear-gradient(90deg,#fffbeb,#fef9c3);border:1px solid #fde68a;border-radius:10px;padding:10px 14px;font-size:13px;color:#92400e;margin-bottom:14px">${d.settings.notice||'No notice set'}</div>
+      <button class="save-btn" onclick="saveBroadcast()">📢 Update & Broadcast</button>
+    </div>
+    <div class="scard">
+      <h3>⚠️ Maintenance Mode</h3>
+      <div class="toggle-row">
+        <div class="tr-info"><h4>Enable Maintenance Mode</h4><p>All players will see a maintenance message and cannot login</p></div>
+        <div class="toggle ${d.settings.maintenanceMode?'on':''}" onclick="toggleMaintenance(this)"></div>
+      </div>
+      <p style="font-size:12px;color:var(--muted);margin-top:10px">⚠️ Enabling this will prevent all users from logging in</p>
+    </div>`;
+  document.getElementById('bc-msg').addEventListener('input', function(){
+    document.getElementById('bc-preview').textContent = this.value || 'No notice set';
+  });
+}
+function saveBroadcast(){
+  const d=getData();
+  d.settings.notice=$('bc-msg').value.trim();
+  saveData(d);
+  showAdminToast('✅ Notice updated! Players will see new message','success');
+}
+function toggleMaintenance(el){
+  el.classList.toggle('on');
+  const d=getData();d.settings.maintenanceMode=el.classList.contains('on');saveData(d);
+  showAdminToast(d.settings.maintenanceMode?'⚠️ Maintenance mode ON':'✅ Maintenance mode OFF','success');
+}
+
+// ===== SETTINGS =====
+function renderSettings(){
+  const d=getData();
+  $('pageContent').innerHTML=`
+    <div class="settings-grid">
+      <div class="scard">
+        <h3>💳 Payment Settings</h3>
+        <div class="sfield"><label>UPI ID</label><input id="s-upi" value="${d.settings.upi||''}"></div>
+        <div class="sfield"><label>Min Recharge (₹)</label><input id="s-minrech" type="number" value="${d.settings.minRecharge||100}"></div>
+        <div class="sfield"><label>Min Withdrawal (₹)</label><input id="s-minwith" type="number" value="${d.settings.minWithdraw||200}"></div>
+        <div class="sfield"><label>Referral Commission (%)</label><input id="s-refcomm" type="number" step="0.1" value="${d.settings.refCommission||5}" placeholder="e.g. 5"></div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:10px">Paid to referrer when referred user deposits (auto-applied on approval)</div>
+        <button class="save-btn" onclick="savePaySettings()">💾 Save</button>
+      </div>
+      <div class="scard">
+        <h3>🎮 Game Settings</h3>
+        <div class="toggle-row">
+          <div class="tr-info"><h4>Game Active</h4><p>Allow users to place bets</p></div>
+          <div class="toggle ${d.settings.gameActive!==false?'on':''}" onclick="toggleSetting('gameActive',this)"></div>
+        </div>
+        <div class="toggle-row">
+          <div class="tr-info"><h4>Auto Result</h4><p>Results processed automatically</p></div>
+          <div class="toggle ${d.settings.autoResult!==false?'on':''}" onclick="toggleSetting('autoResult',this)"></div>
+        </div>
+        <div class="sfield" style="margin-top:12px"><label>Colour Multiplier (Green/Red)</label><input id="s-colormult" type="number" step="0.01" value="${d.settings.colorMult||1.95}"></div>
+        <div class="sfield"><label>Violet Multiplier</label><input id="s-violetmult" type="number" step="0.1" value="${d.settings.violetMult||4.5}"></div>
+        <div class="sfield"><label>Number Multiplier</label><input id="s-nummult" type="number" step="0.1" value="${d.settings.numMult||9}"></div>
+        <button class="save-btn" onclick="saveGameSettings()">💾 Save</button>
+      </div>
+      <div class="scard">
+        <h3>🔐 Change Admin Password</h3>
+        <div class="sfield"><label>New Username</label><input id="s-auser" value="${d.admin.username}"></div>
+        <div class="sfield"><label>New Password</label><input id="s-apass" type="password" placeholder="New password"></div>
+        <div class="sfield"><label>Confirm Password</label><input id="s-apass2" type="password" placeholder="Confirm password"></div>
+        <button class="save-btn" onclick="changeAdminPass()">🔐 Update Password</button>
+      </div>
+      <div class="scard">
+        <h3>🗑 Data Management</h3>
+        <div style="display:flex;flex-direction:column;gap:10px">
+          <button class="btn btn-yellow btn-lg" onclick="clearBets()">🎮 Clear All Bets</button>
+          <button class="btn btn-red btn-lg" onclick="clearRecharges()">💳 Clear Recharges</button>
+          <button class="btn btn-red btn-lg" onclick="clearWithdraws()">💸 Clear Withdrawals</button>
+          <button class="btn btn-red btn-lg" onclick="resetAllData()">⚠️ RESET ALL DATA</button>
+        </div>
+        <p style="color:var(--muted);font-size:11px;margin-top:10px">⚠️ These actions are irreversible!</p>
+      </div>
+    </div>`;
+}
+function toggleSetting(key,el){
+  el.classList.toggle('on');
+  const d=getData();d.settings[key]=el.classList.contains('on');saveData(d);
+  showAdminToast('✅ Setting updated','success');
+}
+function savePaySettings(){
+  const d=getData();
+  d.settings.upi=($('s-upi').value||'').trim();
+  d.settings.minRecharge=parseInt($('s-minrech').value)||100;
+  d.settings.minWithdraw=parseInt($('s-minwith').value)||200;
+  d.settings.refCommission=parseFloat($('s-refcomm').value)||5;
+  saveData(d);showAdminToast('✅ Payment settings saved','success');
+}
+function saveGameSettings(){
+  const d=getData();
+  d.settings.colorMult=parseFloat($('s-colormult').value)||1.95;
+  d.settings.violetMult=parseFloat($('s-violetmult').value)||4.5;
+  d.settings.numMult=parseFloat($('s-nummult').value)||9;
+  saveData(d);showAdminToast('✅ Game settings saved','success');
+}
+function changeAdminPass(){
+  const u=$('s-auser').value.trim(),p=$('s-apass').value,c=$('s-apass2').value;
+  if(!u||!p){showAdminToast('❌ Fill all fields','error');return;}
+  if(p.length<6){showAdminToast('❌ Password min 6 chars','error');return;}
+  if(p!==c){showAdminToast('❌ Passwords do not match','error');return;}
+  const d=getData();d.admin={username:u,password:p};saveData(d);
+  showAdminToast('✅ Password changed! Login again','success');
+  setTimeout(adminLogout,1500);
+}
+function clearBets(){if(!confirm('Clear all bets?'))return;const d=getData();d.bets=[];saveData(d);showAdminToast('✅ Bets cleared','success');}
+function clearRecharges(){if(!confirm('Clear recharge records?'))return;const d=getData();d.recharges=[];saveData(d);showAdminToast('✅ Cleared','success');}
+function clearWithdraws(){if(!confirm('Clear withdrawal records?'))return;const d=getData();d.withdraws=[];saveData(d);showAdminToast('✅ Cleared','success');}
+function resetAllData(){
+  if(!confirm('⚠️ RESET EVERYTHING? All users, bets, data deleted!'))return;
+  if(!confirm('FINAL WARNING — Are you 100% sure?'))return;
+  ['bw_users','bw_bets','bw_history','bw_recharges','bw_withdraws','bw_me'].forEach(k=>localStorage.removeItem(k));
+  showAdminToast('✅ All data reset','success');
+  setTimeout(()=>location.reload(),1500);
+}
+
+function openModal(){$('modalOverlay').classList.add('open');}
+function closeModal(){$('modalOverlay').classList.remove('open');}
+$('modalOverlay').addEventListener('click',e=>{if(e.target===$('modalOverlay'))closeModal();});
+
+function showAdminToast(msg,type='success'){
+  const t=$('adminToast');t.textContent=msg;
+  t.className=`admin-toast ${type}`;t.classList.add('show');
+  clearTimeout(t._tid);t._tid=setTimeout(()=>t.classList.remove('show'),3000);
+}
+</script>
+</body>
+</html>
